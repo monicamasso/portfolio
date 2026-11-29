@@ -94,7 +94,7 @@ P.youtubeId = (link) => {
   const m = String(link || "").match(/(?:youtube\.com\/(?:shorts\/|watch\?(?:.*&)?v=|embed\/|live\/)|youtu\.be\/)([\w-]{6,})/);
   return m ? m[1] : "";
 };
-P.instaUsuario = (s) => String(s || "").trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/[/?#].*$/, "").replace(/^@/, "");
+P.instaUsuario = (s) => String(s || "").trim().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, "").replace(/[/?#].*$/, "").replace(/^@/, "");
 P.whatsLink = (tel) => {
   let n = String(tel || "").replace(/\D/g, "");
   if (!n) return "";

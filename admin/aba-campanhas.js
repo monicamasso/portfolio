@@ -166,19 +166,23 @@
   }
 
   /* ---------- Formulário ---------- */
-  function abrirForm(x = null, etapaInicial = null) {
+  async function abrirForm(x = null, etapaInicial = null) {
+    /* Instagram e e-mail ficam na aba Marcas: busca a marca desta campanha para mostrar aqui */
+    const marca = x && P.marcasSync ? await P.marcasSync.acharDeCampanha(x) : null;
     /* opções coloridas: [valor, texto, cor] (as cores são as do seu Notion) */
     const op = (l) => [["", "Vazio", ""], ...l.map(([v, c]) => [v, v, COR[c] || "p-cinza"])];
     P.formulario({
       titulo: x ? "Editar campanha" : "Adicionar campanha",
-      valores: x ? { ...x, etapa: etapaDe(x), _gravado: feitoTique("gravar", x.id), _editado: feitoTique("editar", x.id) } : { etapa: etapaInicial || ETAPAS[0][0], status: "Aguardando Produtos", qtd: 1, pagamento: "Nada pago", favorita: false },
+      valores: x ? { ...x, etapa: etapaDe(x), _gravado: feitoTique("gravar", x.id), _editado: feitoTique("editar", x.id), _instagram: (marca && marca.instagram) || "", _email: (marca && marca.email) || "", telefone: x.telefone || (marca && marca.telefone) || "" } : { etapa: etapaInicial || ETAPAS[0][0], status: "Aguardando Produtos", qtd: 1, pagamento: "Nada pago", favorita: false },
       campos: [
         { tipo: "secao", r: "Marca" },
         { n: "campanha", r: "Campanha / marca", obrig: true },
         { n: "emoji", r: "Emoji do card (opcional)", meia: true },
         { n: "cliente", r: "Cliente (opcional)", meia: true, lista: nomesMarcas },
         { n: "plataforma", r: "Plataforma de abordagem", tipo: "pilulas", livre: true, meia: true, opcoes: op(PLATAFORMAS) },
-        { n: "telefone", r: "Telefone", tipo: "tel", meia: true },
+        { n: "telefone", r: "Telefone / WhatsApp", tipo: "tel", meia: true },
+        { n: "_instagram", r: "Instagram da marca", meia: true, ajuda: "Vai sozinho para a aba Marcas" },
+        { n: "_email", r: "E-mail da marca", tipo: "email", meia: true, ajuda: "Vai sozinho para a aba Marcas" },
         { n: "tipo", r: "Tipo de conteúdo", tipo: "pilulas", meia: true, opcoes: op(TIPOS) },
         { n: "prioridade", r: "Prioridade", tipo: "pilulas", meia: true, opcoes: op(PRIORIDADES) },
         { tipo: "secao", r: "Andamento" },
@@ -206,6 +210,8 @@
         /* "Já gravado" e "Já editado" não vão na tabela campanhas: viram tiques (os mesmos do Calendário) */
         const gravado = dados._gravado, editado = dados._editado;
         delete dados._gravado; delete dados._editado;
+        const contatoMarca = { instagram: dados._instagram, email: dados._email };
+        delete dados._instagram; delete dados._email;
         dados.ativa = (ETAPAS.find((e) => e[0] === dados.etapa) || [])[2] !== "finalizada" && (ETAPAS.find((e) => e[0] === dados.etapa) || [])[2] !== "arquivada";
         let ok, id = x ? x.id : null;
         if (x) ok = await P.gravar("campanhas", dados, x.id);
@@ -221,6 +227,8 @@
           P.toast(x ? "Campanha atualizada" : "Campanha adicionada");
           await salvarTique("gravar", id, !!gravado);
           await salvarTique("editar", id, !!editado);
+          /* a marca desta campanha entra (ou se atualiza) na aba Marcas */
+          if (P.marcasSync) await P.marcasSync.daCampanha({ ...(x || {}), ...dados, id }, contatoMarca);
           /* cachê ou previsão de pagamento preenchidos: aparece sozinha no Financeiro */
           if (P.financeiro) await P.financeiro.sincronizarCampanha({ ...(x || {}), ...dados, id });
           await carregar(); desenhar();
