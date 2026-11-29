@@ -510,7 +510,9 @@ input,select,textarea,button{font-weight:inherit}
 /* Pagamento numa linha só: etiqueta e condição lado a lado */
 .fin-pag{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
 .fin-pag .fin-prazo{margin-top:0;white-space:nowrap}
-.fin-bloco .tabela th:first-child{width:22%}
+.fin-bloco .tabela th:first-child{width:15%}
+.fin-bloco .tabela td:nth-last-child(-n+2){white-space:nowrap}
+.fin-bloco .tabela td:last-child{padding-left:14px}
 
 /* Calendário: arrastar itens para outro dia */
 .cal-item[draggable="true"]{cursor:grab}
