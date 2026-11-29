@@ -43,11 +43,25 @@
   /* ---------- Ligação com as campanhas ---------- */
   const modalidadeDoTipo = (t) => ({ "UGC": "UGC", "Tiktok Shop": "Tiktok Shop", "Tiktok": "Influencer", "Reels Collab": "Influencer", "Reels sem Collab": "Influencer" }[t] || "");
 
+  const CONDICAO = ["prazo_dias", "prazo_apos", "prazo_base", "prazo_fim_mes", "prazo_obs"];
   P.financeiro = {
-    /* Chamado quando uma campanha é salva: cria ou atualiza o recebimento dela */
-    async sincronizarCampanha(c) {
+    /* usados também na ficha da campanha (a condição de pagamento aparece nos dois lugares) */
+    APOS, PARCELAS, textoPrazo, calcularPrazo, pilulaParcela, recebidoDe,
+    /* os recebimentos ligados a uma campanha, do que vence primeiro ao último */
+    async ligados(campanhaId) {
+      if (!campanhaId) return [];
+      try {
+        const { data, error } = await banco.from("financeiro").select("*").eq("campanha_id", campanhaId);
+        if (error) throw error;
+        return (data || []).sort((a, b) => String(a.parcela || "").localeCompare(String(b.parcela || "")) || String(a.receber_ate || "9").localeCompare(String(b.receber_ate || "9")));
+      } catch (e) { return []; }
+    },
+    /* Chamado quando uma campanha é salva: cria ou atualiza o recebimento dela.
+       cond = a condição de pagamento preenchida na ficha da campanha (parcela, prazo...) */
+    async sincronizarCampanha(c, cond = null) {
       if (!c || !c.id) return;
-      if (!(P.num(c.valor) > 0) && !c.previsao_pagamento) return;
+      const temCond = cond && (P.num(cond.prazo_dias) > 0 || cond.parcela || cond.prazo_apos || cond.prazo_base || cond.prazo_obs);
+      if (!(P.num(c.valor) > 0) && !c.previsao_pagamento && !temCond) return;
       let ligados;
       try {
         const { data, error } = await banco.from("financeiro").select("*").eq("campanha_id", c.id);
@@ -56,30 +70,47 @@
       } catch (e) { return; } /* sem a tabela financeiro ainda: segue sem sincronizar */
       const pago = c.pagamento === "Pago";
       const hoje = P.hoje();
+      /* a condição só da parte do prazo (a parcela é de cada linha) */
+      const soCondicao = {};
+      if (cond) CONDICAO.forEach((k) => { if (k in cond) soCondicao[k] = cond[k]; });
+      const calculado = cond ? calcularPrazo(cond.prazo_base, cond.prazo_dias, cond.prazo_fim_mes) : null;
       if (!ligados.length) {
         await P.gravar("financeiro", {
           marca: c.campanha || "", campanha_id: c.id, cache: P.num(c.valor), produto: P.num(c.permuta),
-          receber_ate: c.previsao_pagamento || null, modalidade: modalidadeDoTipo(c.tipo),
-          status: pago ? "Recebido" : "Em andamento", recebido: pago ? hoje : null, fechamento: pago ? mesDe(hoje) : "futuro"
+          receber_ate: calculado || c.previsao_pagamento || null, modalidade: modalidadeDoTipo(c.tipo),
+          status: pago ? "Recebido" : "Em andamento", recebido: pago ? hoje : null, fechamento: pago ? mesDe(hoje) : "futuro",
+          ...(cond ? { ...soCondicao, parcela: cond.parcela || "" } : {})
         });
         P.toast("Também foi para o Financeiro");
         return;
       }
-      /* Uma parcela só e ainda não recebida: acompanha a campanha. Com parcelas (1/2, 2/2) você ajusta no Financeiro. */
+      /* Uma parcela só e ainda não recebida: acompanha a campanha inteira (valor, data e condição) */
       if (ligados.length === 1 && !recebidoDe(ligados[0])) {
-        const dados = { cache: P.num(c.valor), receber_ate: c.previsao_pagamento || ligados[0].receber_ate || null };
+        const dados = { cache: P.num(c.valor), receber_ate: calculado || c.previsao_pagamento || ligados[0].receber_ate || null };
+        if (cond) Object.assign(dados, soCondicao, { parcela: cond.parcela || "" });
         if (pago) Object.assign(dados, { status: "Recebido", recebido: hoje, fechamento: mesDe(hoje) });
         await P.gravar("financeiro", dados, ligados[0].id);
+        return;
+      }
+      /* Com parcelas (1/2, 2/2): a condição de pagamento vale para as que ainda não foram recebidas */
+      if (cond) {
+        for (const f of ligados.filter((x) => !recebidoDe(x))) {
+          const dados = { ...soCondicao };
+          if (calculado) dados.receber_ate = calculado;
+          await P.gravar("financeiro", dados, f.id);
+        }
       }
     },
     /* Chamado quando um recebimento muda: deixa a campanha Paga, 50% paga ou Nada paga */
     async atualizarCampanha(campanhaId) {
       if (!campanhaId) return;
-      const { data } = await banco.from("financeiro").select("status").eq("campanha_id", campanhaId);
+      const { data } = await banco.from("financeiro").select("status,receber_ate").eq("campanha_id", campanhaId);
       if (!data || !data.length) return;
       const recebidos = data.filter(recebidoDe).length;
       const pagamento = recebidos === data.length ? "Pago" : recebidos > 0 ? "50% pago" : "Nada pago";
-      await P.gravar("campanhas", { pagamento }, campanhaId);
+      /* a previsão de pagamento da campanha é o próximo "Receber até" que falta receber */
+      const proxima = data.filter((x) => !recebidoDe(x) && x.receber_ate).map((x) => String(x.receber_ate).slice(0, 10)).sort()[0];
+      await P.gravar("campanhas", proxima ? { pagamento, previsao_pagamento: proxima } : { pagamento }, campanhaId);
     }
   };
 

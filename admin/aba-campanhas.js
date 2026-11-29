@@ -166,14 +166,40 @@
   }
 
   /* ---------- Formulário ---------- */
+  /* Campos da condição de pagamento (iguais aos do Financeiro). Com mais de uma parcela,
+     mostra as parcelas e deixa mudar só a condição; cada parcela se ajusta no Financeiro. */
+  function camposCondicao(F, fin) {
+    if (!F) return [];
+    const lista = fin.length > 1 ? [{ tipo: "html", r: "Parcelas no Financeiro", html: `<div class="fin-resumo">${fin.map((f) => {
+      const cond = F.textoPrazo(f);
+      return `<div class="fin-resumo-linha">${F.pilulaParcela(f.parcela)}${cond ? `<span class="fraco">${P.esc(cond)}</span>` : ""}
+        <span class="direita">${f.receber_ate ? "até " + P.dataBR(f.receber_ate) : ""} ${P.esc(P.moeda(f.cache))} <span class="pilula ${F.recebidoDe(f) ? "p-verde" : "p-azul"} p-bolinha">${P.esc(f.status || "Em andamento")}</span></span></div>`;
+    }).join("")}</div>` }]
+      : [{ n: "_parcela", r: "Parcela", tipo: "pilulas", meia: true, opcoes: F.PARCELAS.map(([v, t]) => [v, t, v ? "p-amarelo" : "p-cinza"]) }];
+    return [
+      { tipo: "secao", r: "Condição de pagamento (a mesma do Financeiro)" },
+      ...lista,
+      { n: "_prazo_dias", r: "Prazo em dias", tipo: "numero", meia: true, ajuda: "Ex: 60, 90 (deixe 0 se não tiver)" },
+      { n: "_prazo_apos", r: "Contados a partir de", tipo: "pilulas", livre: true, meia: true, opcoes: [["", "Vazio", ""], ...F.APOS.map((a) => [a, a, "p-azul"])] },
+      { n: "_prazo_base", r: "Data de início da contagem", tipo: "data", meia: true, ajuda: "O dia em que isso aconteceu (ex.: término 30/11)" },
+      { n: "_prazo_obs", r: "Observação do pagamento", meia: true },
+      { n: "_prazo_fim_mes", r: "Paga no último dia do mês", tipo: "caixinha" }
+    ];
+  }
+
   async function abrirForm(x = null, etapaInicial = null) {
     /* Instagram e e-mail ficam na aba Marcas: busca a marca desta campanha para mostrar aqui */
     const marca = x && P.marcasSync ? await P.marcasSync.acharDeCampanha(x) : null;
     /* opções coloridas: [valor, texto, cor] (as cores são as do seu Notion) */
     const op = (l) => [["", "Vazio", ""], ...l.map(([v, c]) => [v, v, COR[c] || "p-cinza"])];
+    /* Condição de pagamento: a mesma do Financeiro (lê de lá e grava lá) */
+    const F = P.financeiro || null;
+    const fin = x && F ? await F.ligados(x.id) : [];
+    const base = fin.find((f) => !F.recebidoDe(f)) || fin[0] || {};
+    const valoresFin = { _parcela: base.parcela || "", _prazo_dias: base.prazo_dias || "", _prazo_apos: base.prazo_apos || "", _prazo_base: base.prazo_base || "", _prazo_fim_mes: !!base.prazo_fim_mes, _prazo_obs: base.prazo_obs || "" };
     P.formulario({
       titulo: x ? "Editar campanha" : "Adicionar campanha",
-      valores: x ? { ...x, etapa: etapaDe(x), _gravado: feitoTique("gravar", x.id), _editado: feitoTique("editar", x.id), _instagram: (marca && marca.instagram) || "", _email: (marca && marca.email) || "", telefone: x.telefone || (marca && marca.telefone) || "" } : { etapa: etapaInicial || ETAPAS[0][0], status: "Aguardando Produtos", qtd: 1, pagamento: "Nada pago", favorita: false },
+      valores: x ? { ...x, ...valoresFin, etapa: etapaDe(x), _gravado: feitoTique("gravar", x.id), _editado: feitoTique("editar", x.id), _instagram: (marca && marca.instagram) || "", _email: (marca && marca.email) || "", telefone: x.telefone || (marca && marca.telefone) || "" } : { etapa: etapaInicial || ETAPAS[0][0], status: "Aguardando Produtos", qtd: 1, pagamento: "Nada pago", favorita: false },
       campos: [
         { tipo: "secao", r: "Marca" },
         { n: "campanha", r: "Campanha / marca", obrig: true },
@@ -193,9 +219,10 @@
         { n: "permuta", r: "Valor da permuta (R$)", tipo: "dinheiro", meia: true },
         { n: "qtd", r: "Quantidade de vídeos", tipo: "numero", meia: true },
         { n: "pagamento", r: "Pagamento", tipo: "pilulas", meia: true, opcoes: op(PAGAMENTOS) },
-        { n: "previsao_pagamento", r: "Previsão de pagamento", tipo: "data", meia: true },
         { n: "nota_fiscal", r: "Nota fiscal", tipo: "pilulas", meia: true, opcoes: op(NOTAS) },
         { n: "contrato", r: "Contrato", tipo: "pilulas", meia: true, opcoes: op(CONTRATOS) },
+        ...camposCondicao(F, fin),
+        { n: "previsao_pagamento", r: "Previsão de pagamento (Receber até)", tipo: "data", meia: true, ajuda: F ? "Calculada sozinha quando tem prazo e data de início" : "" },
         { tipo: "secao", r: "Datas (aparecem sozinhas no Calendário)" },
         { n: "dia_gravacao", r: "Dia de gravação", tipo: "data", meia: true },
         { n: "dia_edicao", r: "Dia de edição", tipo: "data", meia: true },
@@ -212,6 +239,15 @@
         delete dados._gravado; delete dados._editado;
         const contatoMarca = { instagram: dados._instagram, email: dados._email };
         delete dados._instagram; delete dados._email;
+        /* a condição de pagamento vai para o Financeiro (não fica na tabela campanhas) */
+        let cond = null;
+        if (F) {
+          cond = {};
+          Object.keys(dados).filter((k) => /^_(parcela|prazo_)/.test(k)).forEach((k) => { cond[k.slice(1)] = dados[k]; delete dados[k]; });
+          if (!("parcela" in cond)) delete cond.parcela; /* com várias parcelas, cada uma é ajustada no Financeiro */
+          const calculado = F.calcularPrazo(cond.prazo_base, cond.prazo_dias, cond.prazo_fim_mes);
+          if (calculado) dados.previsao_pagamento = calculado;
+        }
         dados.ativa = (ETAPAS.find((e) => e[0] === dados.etapa) || [])[2] !== "finalizada" && (ETAPAS.find((e) => e[0] === dados.etapa) || [])[2] !== "arquivada";
         let ok, id = x ? x.id : null;
         if (x) ok = await P.gravar("campanhas", dados, x.id);
@@ -230,7 +266,7 @@
           /* a marca desta campanha entra (ou se atualiza) na aba Marcas */
           if (P.marcasSync) await P.marcasSync.daCampanha({ ...(x || {}), ...dados, id }, contatoMarca);
           /* cachê ou previsão de pagamento preenchidos: aparece sozinha no Financeiro */
-          if (P.financeiro) await P.financeiro.sincronizarCampanha({ ...(x || {}), ...dados, id });
+          if (P.financeiro) await P.financeiro.sincronizarCampanha({ ...(x || {}), ...dados, id }, cond);
           await carregar(); desenhar();
         }
         return ok;
