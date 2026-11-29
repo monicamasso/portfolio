@@ -62,6 +62,7 @@ const ICONES = {
   play: '<path d="m6 3 14 9-14 9z"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
   importar: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/>',
+  dashboard: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
   dinheiro: '<circle cx="12" cy="12" r="10"/><path d="M15.5 8.5H11a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4H8.5M12 6.5v2M12 16.5v1.5"/>'
 };
 P.ic = (nome, extra = "") => `<svg class="ic ${extra}" viewBox="0 0 24 24" aria-hidden="true">${ICONES[nome] || ""}</svg>`;
@@ -395,7 +396,7 @@ P.seloExemplo = (linha) => (linha && linha.exemplo ? ' <span class="pilula p-exe
 /* ---------- NAVEGAÇÃO ENTRE AS ABAS ---------- */
 P.acoes = (html) => { P.$("#acoesAba").innerHTML = html || ""; };
 P.ir = async (nome, opcoes = {}) => {
-  if (!P.abas[nome]) nome = "portfolio";
+  if (!P.abas[nome]) nome = "dashboard";
   const aba = P.abas[nome];
   P.atual = nome;
   if (location.hash !== "#" + nome) history.replaceState(null, "", "#" + nome);
@@ -446,5 +447,5 @@ P.ir = async (nome, opcoes = {}) => {
   window.addEventListener("hashchange", () => { const n = location.hash.slice(1); if (n && n !== P.atual && P.abas[n]) P.ir(n); });
 
   document.documentElement.classList.remove("carregando");
-  P.ir(location.hash.slice(1) || "portfolio");
+  P.ir(location.hash.slice(1) || "dashboard"); /* abre no Dashboard (Meu Dia) */
 })();

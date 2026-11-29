@@ -466,3 +466,27 @@ h1,h2,h3,h4,.topo h1{font-weight:500}
 .pilula{font-weight:400}
 input,select,textarea,button{font-weight:inherit}
 .card-feito{color:var(--verde)}
+
+/* Dashboard: Meu Dia */
+#conteudoDash{display:grid;gap:14px;margin-top:14px}
+.dash-cabeca h2{font-size:18px;font-weight:500}
+.dash-cabeca p{margin:2px 0 0;font-size:12.5px}
+.dash-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.dash-largo{grid-column:1/-1}
+.dash-caixa .caixa-titulo{margin-bottom:8px}
+.dash-linha{display:flex;align-items:center;gap:8px;padding:7px 4px;border-top:1px solid var(--line-suave);font-size:13px;min-width:0}
+.dash-caixa .caixa-titulo + .dash-linha,.dash-sub + .dash-linha{border-top:0}
+.dash-linha .cal-check{width:15px;height:15px;background:transparent}
+.dash-linha .cal-check.marcado{background:currentColor}
+.dash-linha.feito .dash-titulo{text-decoration:line-through;opacity:.55}
+.dash-titulo{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dash-titulo[data-abrir]{cursor:pointer}
+.dash-titulo[data-abrir]:hover{color:var(--pink)}
+.dash-titulo b{font-weight:400}
+.dash-data{font-size:11.5px;white-space:nowrap}
+.dash-valor{font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dash-linha .quando{font-size:11.5px;color:var(--vermelho);white-space:nowrap}
+.dash-sub{font-size:11px;color:var(--gray-claro);text-transform:uppercase;letter-spacing:.04em;margin:6px 4px 2px}
+.dash-sub.alerta{color:var(--vermelho)}
+.dash-vazio{font-size:12.5px;color:var(--gray-claro);padding:6px 4px}
+@media (max-width:900px){.dash-grade{grid-template-columns:1fr}}

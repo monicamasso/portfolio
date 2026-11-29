@@ -37,6 +37,12 @@
     ].filter(Boolean);
   }
 
+  /* As mesmas regras ficam disponíveis para o Dashboard (Meu Dia) */
+  P.agenda = {
+    daCampanha: (c, tiques) => { const antes = ticks; ticks = tiques || {}; try { return daCampanha(c); } finally { ticks = antes; } },
+    arquivada: (c) => c.etapa === "Arquivado" || c.etapa === "Organização"
+  };
+
   /* Ticar ou desticar um item (do calendário ou de uma campanha) */
   async function alternar(tk) {
     const chave = tk.dataset.tick, feito = tk.dataset.feito !== "1";
