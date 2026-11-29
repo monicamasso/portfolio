@@ -506,3 +506,8 @@ input,select,textarea,button{font-weight:inherit}
 /* Financeiro: condição de pagamento embaixo de Único / 1/2 */
 .fin-prazo{font-size:11px;color:var(--gray);line-height:1.3;margin-top:3px;white-space:normal}
 .fin-prazo.falta{color:var(--amarelo)}
+
+/* Pagamento numa linha só: etiqueta e condição lado a lado */
+.fin-pag{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
+.fin-pag .fin-prazo{margin-top:0;white-space:nowrap}
+.fin-bloco .tabela th:first-child{width:22%}

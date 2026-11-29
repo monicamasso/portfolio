@@ -126,10 +126,10 @@
       <div class="caixa-titulo"><h2>${P.esc(nomeFechamento(fechamento))}</h2>
         <button type="button" class="bt" style="height:28px;margin-left:auto" data-novo-fin="${P.esc(fechamento)}">${P.ic("mais", "ic-p")}Nova</button></div>
       <div class="tabela-rolagem"><table class="tabela">
-        <thead><tr><th>Marca</th><th style="width:130px">Pagamento</th><th>Recebido</th><th>Receber até</th>${extras ? "<th>ADS até</th>" : ""}<th class="num">Cachê</th><th class="num">Produto</th>${extras ? '<th class="num">Gasto</th>' : ""}<th>Status</th><th>Modalidade</th></tr></thead>
+        <thead><tr><th>Marca</th><th style="width:300px">Pagamento</th><th>Recebido</th><th>Receber até</th>${extras ? "<th>ADS até</th>" : ""}<th class="num">Cachê</th><th class="num">Produto</th>${extras ? '<th class="num">Gasto</th>' : ""}<th>Status</th><th>Modalidade</th></tr></thead>
         <tbody>${ordenadas.map((x) => `<tr class="clicavel" draggable="true" data-id="${x.id}" title="Clique para editar ou arraste para outro fechamento">
           <td><b style="font-weight:500">${P.esc(x.marca || "(sem nome)")}</b>${x.pessoa === "Casal" ? ' <span class="pilula p-verde" title="Recebimento do casal: aqui está só a sua metade">casal</span>' : ""}${x.campanha_id ? ` <span class="fraco" title="Ligado a uma campanha">${P.ic("maleta", "ic-p")}</span>` : ""}${P.seloExemplo(x)}</td>
-          <td>${pilulaParcela(x.parcela)}${textoPrazo(x) ? `<div class="fin-prazo" title="${P.esc([textoPrazo(x), x.prazo_obs].filter(Boolean).join(" · "))}">${P.esc(textoPrazo(x))}</div>` : ""}${(x.prazo_apos || P.num(x.prazo_dias) > 0) && !x.prazo_base && x.status !== "Recebido" ? `<div class="fin-prazo falta">falta a data ${x.prazo_apos ? "de " + P.esc(APOS_CURTO[x.prazo_apos] || x.prazo_apos) : "de início"}</div>` : ""}</td>
+          <td><div class="fin-pag">${pilulaParcela(x.parcela)}${textoPrazo(x) ? `<div class="fin-prazo" title="${P.esc([textoPrazo(x), x.prazo_obs].filter(Boolean).join(" · "))}">${P.esc(textoPrazo(x))}</div>` : ""}${(x.prazo_apos || P.num(x.prazo_dias) > 0) && !x.prazo_base && x.status !== "Recebido" ? `<div class="fin-prazo falta">falta a data ${x.prazo_apos ? "de " + P.esc(APOS_CURTO[x.prazo_apos] || x.prazo_apos) : "de início"}</div>` : ""}</div></td>
           <td class="fraco" style="white-space:nowrap">${P.dataBR(x.recebido)}</td>
           <td class="fraco" style="white-space:nowrap">${P.dataBR(x.receber_ate)}${etiquetaAtraso(x)}</td>
           ${extras ? `<td class="fraco">${P.dataBR(x.ads_ate)}</td>` : ""}
