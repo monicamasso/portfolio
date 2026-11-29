@@ -73,7 +73,7 @@
     const feito = x.status === "feito";
     const rotulo = x._camp ? x.rotulo + x.titulo : x.titulo || "(sem título)";
     const tique = x._camp ? x.chave : `c${x.id}`;
-    return `<div role="button" tabindex="0" class="cal-item t-${x._tipo}${feito ? " feito" : ""}" data-item="${x._camp ? "p" : "c"}${x.id}" title="${P.esc(rotulo + (x.marca && x.marca !== x.titulo ? " · " + x.marca : "") + (x._camp ? " (da campanha)" : ""))}">
+    return `<div role="button" tabindex="0" draggable="true" class="cal-item t-${x._tipo}${feito ? " feito" : ""}" data-item="${x._camp ? "p" : "c"}${x.id}" data-mover="${x._camp ? "p" : "c"}:${x._tipo}:${x.id}" title="${P.esc(rotulo + (x.marca && x.marca !== x.titulo ? " · " + x.marca : "") + (x._camp ? " (da campanha)" : ""))}">
       <span class="cal-check${feito ? " marcado" : ""}" data-tick="${P.esc(tique)}" data-feito="${feito ? "1" : "0"}" role="checkbox" aria-checked="${feito}" aria-label="${feito ? "Desmarcar" : "Marcar como feito"}" title="${feito ? "Feito. Clique para desmarcar" : "Marcar como feito"}">${feito ? P.ic("check", "ic-p") : ""}</span>
       <span class="cal-rotulo">${P.esc(rotulo)}</span></div>`;
   }
@@ -231,6 +231,53 @@
         if (novo) return abrirForm(null, novo.dataset.novo);
         const dia = t.closest(".cal-dia");
         if (dia) abrirForm(null, dia.dataset.dia);
+      });
+
+      /* Arrastar um item para outro dia.
+         Itens das campanhas mudam a data certa da campanha: Gravar = dia de gravação,
+         Editar = dia de edição, Prazo = prazo de entrega. */
+      let arrastado = null;
+      el.addEventListener("dragstart", (e) => {
+        const it = e.target.closest("[data-mover]");
+        if (!it) return;
+        arrastado = it.dataset.mover;
+        it.classList.add("arrastando");
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", arrastado);
+      });
+      el.addEventListener("dragend", (e) => {
+        const it = e.target.closest("[data-mover]");
+        if (it) it.classList.remove("arrastando");
+        P.$$(".cal-dia.solta", el).forEach((d) => d.classList.remove("solta"));
+      });
+      el.addEventListener("dragover", (e) => {
+        const d = e.target.closest(".cal-dia");
+        if (!d || !arrastado) return;
+        e.preventDefault();
+        P.$$(".cal-dia.solta", el).forEach((x) => x !== d && x.classList.remove("solta"));
+        d.classList.add("solta");
+      });
+      el.addEventListener("drop", async (e) => {
+        const d = e.target.closest(".cal-dia");
+        if (!d || !arrastado) return;
+        e.preventDefault();
+        d.classList.remove("solta");
+        const [origem, tipo, idTxt] = arrastado.split(":"), id = Number(idTxt), novaData = d.dataset.dia;
+        arrastado = null;
+        if (origem === "c") {
+          const item = itens.find((x) => x.id === id);
+          if (!item || String(item.data).slice(0, 10) === novaData) return;
+          if (await P.gravar("calendario", { data: novaData }, id)) { item.data = novaData; P.toast(`${item.titulo || "Item"} foi para ${P.dataBR(novaData)}`); desenhar(); }
+        } else {
+          const campo = { gravar: "dia_gravacao", editar: "dia_edicao", prazo: "prazo" }[tipo];
+          const c = prazos.find((x) => x.id === id);
+          if (!campo || !c || String(c[campo] || "").slice(0, 10) === novaData) return;
+          if (await P.gravar("campanhas", { [campo]: novaData }, id)) {
+            c[campo] = novaData;
+            P.toast(`${tipo === "prazo" ? "Prazo" : tipo === "gravar" ? "Gravação" : "Edição"} da ${c.campanha} foi para ${P.dataBR(novaData)}`);
+            desenhar();
+          }
+        }
       });
     }
   };

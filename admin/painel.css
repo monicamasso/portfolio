@@ -511,3 +511,8 @@ input,select,textarea,button{font-weight:inherit}
 .fin-pag{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
 .fin-pag .fin-prazo{margin-top:0;white-space:nowrap}
 .fin-bloco .tabela th:first-child{width:22%}
+
+/* Calendário: arrastar itens para outro dia */
+.cal-item[draggable="true"]{cursor:grab}
+.cal-item.arrastando{opacity:.4}
+.cal-dia.solta{box-shadow:inset 0 0 0 2px var(--pink);background:var(--pink-suave)}
