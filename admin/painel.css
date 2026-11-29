@@ -452,3 +452,16 @@ table.tabela{font-size:12.5px}
 
 /* caixas */
 .caixa,.numeros,.sanfona{border-radius:12px}
+
+/* Poppins (a fonte do portfólio) na versão Light, no tamanho do Notion */
+body{font-family:"Poppins",system-ui,sans-serif;font-weight:300;letter-spacing:0}
+h1,h2,h3,h4,.topo h1{font-weight:500}
+.menu-marca{font-weight:500}
+.menu-item{font-weight:300}
+.menu-item.ativo{font-weight:400}
+.numero strong{font-weight:500}
+.card-nome,.tabela td b,.ref-corpo b,.item b,.ideia b{font-weight:400}
+.bt,.chip,.sub-aba,.tabela th,.campo label{font-weight:300}
+.bt-rosa,.sub-aba[aria-selected="true"],.chip[aria-pressed="true"]{font-weight:400}
+.pilula{font-weight:400}
+input,select,textarea,button{font-weight:inherit}
