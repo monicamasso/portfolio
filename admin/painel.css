@@ -493,3 +493,7 @@ input,select,textarea,button{font-weight:inherit}
 
 /* Campos lado a lado ficam alinhados mesmo quando só um deles tem texto de ajuda embaixo */
 .campo{align-content:start}
+
+/* Blocos da ficha (Marca, Andamento, Valores, Datas, Anotações) */
+.form-secao{grid-column:1/-1;font-size:11px;font-weight:500;color:var(--pink);text-transform:uppercase;letter-spacing:.06em;padding:12px 0 2px;border-top:1px solid var(--line-suave);margin-top:4px}
+.form-secao:first-child{border-top:0;padding-top:0;margin-top:0}

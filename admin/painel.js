@@ -310,6 +310,8 @@ P.formulario = ({ titulo, campos, valores = {}, salvar, apagar }) => {
     const lista = c.lista && c.lista.length ? ` list="${id}l"` : "";
     const datalist = lista ? `<datalist id="${id}l">${c.lista.map((x) => `<option value="${P.esc(x)}">`).join("")}</datalist>` : "";
     let input;
+    /* título de bloco (só organiza a ficha, não é um campo) */
+    if (c.tipo === "secao") return `<div class="form-secao">${P.esc(c.r)}</div>`;
     if (c.tipo === "area") input = `<textarea id="${id}" name="${c.n}">${P.esc(v)}</textarea>`;
     else if (c.tipo === "opcoes") input = `<select id="${id}" name="${c.n}">${c.opcoes.map(([val, txt]) => `<option value="${P.esc(val)}"${String(v) === String(val) ? " selected" : ""}>${P.esc(txt)}</option>`).join("")}</select>`;
     /* Etiquetas coloridas, como no Notion: mostra a escolhida e abre a lista ao clicar.
