@@ -24,6 +24,17 @@
   };
   const recebidoDe = (x) => x.status === "Recebido";
   /* Parcela: "" = pagamento único, "1/2" e "2/2" = metade antes e metade depois */
+  /* Condição de pagamento: a partir de quando contam os dias */
+  const APOS = ["emissão da NF", "emissão da NF e analytics", "aprovação do conteúdo", "término da campanha", "entrega do conteúdo", "postagem"];
+  const APOS_CURTO = { "emissão da NF": "NF", "emissão da NF e analytics": "NF e analytics", "aprovação do conteúdo": "aprovação", "término da campanha": "término", "entrega do conteúdo": "entrega", "postagem": "postagem" };
+  /* data de início + dias; se paga no fim do mês, vai para o último dia daquele mês */
+  const calcularPrazo = (base, dias, fimMes) => {
+    if (!base || !(P.num(dias) > 0)) return null;
+    const d = P.paraData(P.somarDias(base, P.num(dias)));
+    return fimMes ? P.iso(new Date(d.getFullYear(), d.getMonth() + 1, 0)) : P.iso(d);
+  };
+  const textoPrazo = (x) => [P.num(x.prazo_dias) > 0 ? `${x.prazo_dias} dias` : "", x.prazo_apos ? `após ${APOS_CURTO[x.prazo_apos] || x.prazo_apos}` : "", x.prazo_fim_mes ? "fim do mês" : ""].filter(Boolean).join(" ").replace(" fim do mês", " · fim do mês");
+  let temPrazo = true;
   const PARCELAS = [["", "Pagamento único"], ["1/2", "1/2 (primeira metade)"], ["2/2", "2/2 (segunda metade)"], ["1/3", "1/3"], ["2/3", "2/3"], ["3/3", "3/3"]];
   const RE_PARCELA = /\s*(\d+)\s*\/\s*(\d+)\s*$/;
   let temParcela = true; /* o banco já tem o campo "parcela"? (vem do banco.sql) */
@@ -115,10 +126,10 @@
       <div class="caixa-titulo"><h2>${P.esc(nomeFechamento(fechamento))}</h2>
         <button type="button" class="bt" style="height:28px;margin-left:auto" data-novo-fin="${P.esc(fechamento)}">${P.ic("mais", "ic-p")}Nova</button></div>
       <div class="tabela-rolagem"><table class="tabela">
-        <thead><tr><th>Marca</th><th style="width:90px">Pagamento</th><th>Recebido</th><th>Receber até</th>${extras ? "<th>ADS até</th>" : ""}<th class="num">Cachê</th><th class="num">Produto</th>${extras ? '<th class="num">Gasto</th>' : ""}<th>Status</th><th>Modalidade</th></tr></thead>
+        <thead><tr><th>Marca</th><th style="width:130px">Pagamento</th><th>Recebido</th><th>Receber até</th>${extras ? "<th>ADS até</th>" : ""}<th class="num">Cachê</th><th class="num">Produto</th>${extras ? '<th class="num">Gasto</th>' : ""}<th>Status</th><th>Modalidade</th></tr></thead>
         <tbody>${ordenadas.map((x) => `<tr class="clicavel" draggable="true" data-id="${x.id}" title="Clique para editar ou arraste para outro fechamento">
           <td><b style="font-weight:500">${P.esc(x.marca || "(sem nome)")}</b>${x.pessoa === "Casal" ? ' <span class="pilula p-verde" title="Recebimento do casal: aqui está só a sua metade">casal</span>' : ""}${x.campanha_id ? ` <span class="fraco" title="Ligado a uma campanha">${P.ic("maleta", "ic-p")}</span>` : ""}${P.seloExemplo(x)}</td>
-          <td>${pilulaParcela(x.parcela)}</td>
+          <td>${pilulaParcela(x.parcela)}${textoPrazo(x) ? `<div class="fin-prazo" title="${P.esc([textoPrazo(x), x.prazo_obs].filter(Boolean).join(" · "))}">${P.esc(textoPrazo(x))}</div>` : ""}${(x.prazo_apos || P.num(x.prazo_dias) > 0) && !x.prazo_base && x.status !== "Recebido" ? `<div class="fin-prazo falta">falta a data ${x.prazo_apos ? "de " + P.esc(APOS_CURTO[x.prazo_apos] || x.prazo_apos) : "de início"}</div>` : ""}</td>
           <td class="fraco" style="white-space:nowrap">${P.dataBR(x.recebido)}</td>
           <td class="fraco" style="white-space:nowrap">${P.dataBR(x.receber_ate)}${etiquetaAtraso(x)}</td>
           ${extras ? `<td class="fraco">${P.dataBR(x.ads_ate)}</td>` : ""}
@@ -166,21 +177,37 @@
       titulo: x ? "Editar recebimento" : "Novo recebimento",
       valores: x ? { ...x, campanha_id: x.campanha_id ? String(x.campanha_id) : "" } : { fechamento, status: "Em andamento", campanha_id: "" },
       campos: [
+        { tipo: "secao", r: "Recebimento" },
         { n: "marca", r: "Marca", obrig: true, lista: [...new Set(camps.map((c) => c.campanha))] },
-        { n: "parcela", r: "Pagamento", tipo: "pilulas", meia: true, opcoes: PARCELAS.map(([v, t]) => [v, t, v ? "p-amarelo" : "p-cinza"]), ajuda: "Único ou dividido (metade antes e metade depois)" },
         { n: "campanha_id", r: "Ligado à campanha", tipo: "opcoes", meia: true, opcoes: opCamp, ajuda: "Quando marcar Recebido, a campanha fica como Paga sozinha" },
         { n: "fechamento", r: "Fechamento", tipo: "opcoes", meia: true, opcoes: opcoesFechamento(x && x.fechamento) },
-        { n: "recebido", r: "Recebido em", tipo: "data", meia: true },
-        { n: "receber_ate", r: "Receber até", tipo: "data", meia: true },
-        { n: "cache", r: "Cachê (R$)", tipo: "dinheiro", meia: true },
-        { n: "produto", r: "Produto (R$)", tipo: "dinheiro", meia: true },
         { n: "status", r: "Status", tipo: "pilulas", meia: true, opcoes: STATUS.map(([v, c]) => [v, v, "p-bolinha " + c]) },
         { n: "modalidade", r: "Modalidade", tipo: "pilulas", livre: true, meia: true, opcoes: [["", "Vazio", ""], ...MODALIDADES.map(([v, c]) => [v, v, c])] },
+        { n: "cache", r: "Cachê (R$)", tipo: "dinheiro", meia: true },
+        { n: "produto", r: "Produto (R$)", tipo: "dinheiro", meia: true },
+        { n: "recebido", r: "Recebido em", tipo: "data", meia: true },
+        { n: "receber_ate", r: "Receber até", tipo: "data", meia: true, ajuda: "Calculado sozinho quando a condição abaixo tem prazo e data" },
+        { tipo: "secao", r: "Condição de pagamento" },
+        { n: "parcela", r: "Pagamento", tipo: "pilulas", meia: true, opcoes: PARCELAS.map(([v, t]) => [v, t, v ? "p-amarelo" : "p-cinza"]) },
+        { n: "prazo_dias", r: "Prazo em dias", tipo: "numero", meia: true, ajuda: "Ex: 60, 90 (deixe 0 se não tiver)" },
+        { n: "prazo_apos", r: "Contados a partir de", tipo: "pilulas", livre: true, meia: true, opcoes: [["", "Vazio", ""], ...APOS.map((a) => [a, a, "p-azul"])] },
+        { n: "prazo_base", r: "Data de início da contagem", tipo: "data", meia: true, ajuda: "O dia em que isso aconteceu (ex.: término 30/11)" },
+        { n: "prazo_fim_mes", r: "Paga no último dia do mês", tipo: "caixinha" },
+        { n: "prazo_obs", r: "Observação do pagamento", ajuda: "Ex: aprovação pela equipe da Seu Influencer" },
+        { tipo: "secao", r: "Anúncios (ADS)" },
         { n: "gasto", r: "Gasto (R$)", tipo: "dinheiro", meia: true },
         { n: "ads_ate", r: "ADS até", tipo: "data", meia: true }
       ],
       salvar: async (dados) => {
         dados.campanha_id = dados.campanha_id ? Number(dados.campanha_id) : null;
+        /* condição com prazo e data de início: o "Receber até" é calculado sozinho */
+        const calculado = calcularPrazo(dados.prazo_base, dados.prazo_dias, dados.prazo_fim_mes);
+        if (calculado) dados.receber_ate = calculado;
+        /* sem os campos de condição no banco ainda: não envia (para não dar erro) e avisa */
+        if (!temPrazo) {
+          ["prazo_dias", "prazo_apos", "prazo_fim_mes", "prazo_base", "prazo_obs"].forEach((k) => delete dados[k]);
+          P.avisar("prazo-sql", "Para a Condição de pagamento ficar salva, rode o banco.sql de novo no Supabase. O Receber até calculado já foi salvo.");
+        }
         /* sem o campo "parcela" no banco ainda: guarda a parcela no fim do nome, como era antes */
         if (!temParcela) {
           if (dados.parcela) dados.marca = `${dados.marca} ${dados.parcela}`;
@@ -226,6 +253,7 @@
     /* seus recebimentos e os de casal (que entram com a sua metade) */
     itens = (lidos || []).filter((x) => !x.pessoa || x.pessoa === "Mônica" || x.pessoa === "Casal");
     temParcela = !itens.length || "parcela" in itens[0];
+    temPrazo = !itens.length || "prazo_dias" in itens[0];
     /* "Truth 1/2" vira marca "Truth" + parcela "1/2" (até o banco.sql fazer isso de vez) */
     itens.forEach((x) => {
       const m = String(x.marca || "").match(RE_PARCELA);

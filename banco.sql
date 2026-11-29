@@ -266,6 +266,14 @@ update public.financeiro
  where marca ~ '\d+\s*/\s*\d+\s*$' and parcela = '';
 update public.financeiro set parcela = replace(parcela, ' ', '') where parcela like '% %';
 
+-- 7.3.2 Condição de pagamento: "60 dias após emissão da NF", "90 dias após aprovação"...
+-- Com o prazo e a data de início, o painel calcula o "Receber até" sozinho.
+alter table public.financeiro add column if not exists prazo_dias integer not null default 0;
+alter table public.financeiro add column if not exists prazo_apos text not null default '';
+alter table public.financeiro add column if not exists prazo_fim_mes boolean not null default false;
+alter table public.financeiro add column if not exists prazo_base date;
+alter table public.financeiro add column if not exists prazo_obs text not null default '';
+
 alter table public.financeiro enable row level security;
 
 drop policy if exists "dona faz tudo" on public.financeiro;
