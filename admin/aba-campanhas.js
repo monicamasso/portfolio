@@ -103,8 +103,9 @@
   /* ---------- Visão QUADRO ---------- */
   function card(x) {
     const datas = [
-      x.dia_gravacao ? `<span class="card-data">${P.ic("video", "ic-p")}gravar ${P.dataBR(x.dia_gravacao)}</span>` : "",
-      x.dia_edicao ? `<span class="card-data">${P.ic("editar", "ic-p")}editar ${P.dataBR(x.dia_edicao)}</span>` : "",
+      /* "Já gravado" / "Já editado" (ticado aqui ou no Calendário) aparece no lugar da data */
+      feitoTique("gravar", x.id) ? `<span class="card-data card-feito">${P.ic("check", "ic-p")}gravado</span>` : x.dia_gravacao ? `<span class="card-data">${P.ic("video", "ic-p")}gravar ${P.dataBR(x.dia_gravacao)}</span>` : "",
+      feitoTique("editar", x.id) ? `<span class="card-data card-feito">${P.ic("check", "ic-p")}editado</span>` : x.dia_edicao ? `<span class="card-data">${P.ic("editar", "ic-p")}editar ${P.dataBR(x.dia_edicao)}</span>` : "",
       x.prazo ? `<span class="card-data">${P.ic("calendario", "ic-p")}entrega ${P.dataBR(x.prazo)}</span>` : "",
       x.previsao_pagamento ? `<span class="card-data">${P.ic("maleta", "ic-p")}pagamento ${P.dataBR(x.previsao_pagamento)}</span>` : ""
     ].join("");
@@ -170,7 +171,7 @@
     const op = (l) => [["", "Vazio", ""], ...l.map(([v, c]) => [v, v, COR[c] || "p-cinza"])];
     P.formulario({
       titulo: x ? "Editar campanha" : "Adicionar campanha",
-      valores: x ? { ...x, etapa: etapaDe(x) } : { etapa: etapaInicial || ETAPAS[0][0], status: "Aguardando Produtos", qtd: 1, pagamento: "Nada pago", favorita: false },
+      valores: x ? { ...x, etapa: etapaDe(x), _gravado: feitoTique("gravar", x.id), _editado: feitoTique("editar", x.id) } : { etapa: etapaInicial || ETAPAS[0][0], status: "Aguardando Produtos", qtd: 1, pagamento: "Nada pago", favorita: false },
       campos: [
         { n: "campanha", r: "Campanha / marca", obrig: true },
         { n: "emoji", r: "Emoji do card", meia: true, ajuda: "Opcional. Ex: 📱" },
@@ -185,6 +186,8 @@
         { n: "pagamento", r: "Pagamento", tipo: "pilulas", meia: true, opcoes: op(PAGAMENTOS) },
         { n: "dia_gravacao", r: "Dia de gravação", tipo: "data", meia: true, ajuda: "Aparece sozinho no Calendário" },
         { n: "dia_edicao", r: "Dia de edição", tipo: "data", meia: true, ajuda: "Aparece sozinho no Calendário" },
+        { n: "_gravado", r: "Já gravado", tipo: "caixinha" },
+        { n: "_editado", r: "Já editado", tipo: "caixinha" },
         { n: "prazo", r: "Prazo de entrega", tipo: "data", meia: true },
         { n: "previsao_pagamento", r: "Previsão de pagamento", tipo: "data", meia: true },
         { n: "nota_fiscal", r: "Nota fiscal", tipo: "pilulas", meia: true, opcoes: op(NOTAS) },
@@ -195,6 +198,9 @@
         { n: "favorita", r: "Destacar com estrela", tipo: "caixinha" }
       ],
       salvar: async (dados) => {
+        /* "Já gravado" e "Já editado" não vão na tabela campanhas: viram tiques (os mesmos do Calendário) */
+        const gravado = dados._gravado, editado = dados._editado;
+        delete dados._gravado; delete dados._editado;
         dados.ativa = (ETAPAS.find((e) => e[0] === dados.etapa) || [])[2] !== "finalizada" && (ETAPAS.find((e) => e[0] === dados.etapa) || [])[2] !== "arquivada";
         let ok, id = x ? x.id : null;
         if (x) ok = await P.gravar("campanhas", dados, x.id);
@@ -208,6 +214,8 @@
         }
         if (ok) {
           P.toast(x ? "Campanha atualizada" : "Campanha adicionada");
+          await salvarTique("gravar", id, !!gravado);
+          await salvarTique("editar", id, !!editado);
           /* cachê ou previsão de pagamento preenchidos: aparece sozinha no Financeiro */
           if (P.financeiro) await P.financeiro.sincronizarCampanha({ ...(x || {}), ...dados, id });
           await carregar(); desenhar();
@@ -224,6 +232,24 @@
   /* ---------- Ordem dos cards dentro de cada coluna ----------
      Guardada na tabela "ajustes" (chave campanhas.ordem) como { "Coluna": [ids na ordem] }.
      Sem a tabela, fica neste navegador. */
+  /* Tiques de "gravado" e "editado": os mesmos do Calendário (tabela marcados, chave cal:gravar:id) */
+  let ticks = {};
+  const feitoTique = (tipo, id) => ticks[`cal:${tipo}:${id}`] === true;
+  async function carregarTiques() {
+    const m = await P.ler("marcados", (q) => q.select("chave,marcado").like("chave", "cal:%"));
+    ticks = {};
+    (m || []).forEach((t) => { ticks[t.chave] = t.marcado !== false; });
+  }
+  async function salvarTique(tipo, id, sim) {
+    const chave = `cal:${tipo}:${id}`;
+    if ((ticks[chave] === true) === sim) return;
+    ticks[chave] = sim;
+    try {
+      const { error } = await banco.from("marcados").upsert({ chave, marcado: sim, atualizado_em: new Date().toISOString() });
+      if (error) throw error;
+    } catch (e) { P.toast(P.erroAmigavel(e, "marcados"), true); }
+  }
+
   let ordemCards = {};
   async function carregarOrdem() {
     try { ordemCards = JSON.parse(localStorage.getItem("painel-ajuste:campanhas.ordem") || "{}") || {}; } catch (e) { ordemCards = {}; }
@@ -294,6 +320,7 @@
       await Promise.all([P.ajustes.carregar("campanhas.etapas"), P.ajustes.carregar("campanhas.status")]);
       aplicarAjustes();
       await carregar();
+      await carregarTiques();
       await carregarOrdem();
       P.ler("marcas", (q) => q.select("nome")).then((m) => { nomesMarcas = [...new Set((m || []).map((x) => x.nome).filter(Boolean))].sort(); });
 
