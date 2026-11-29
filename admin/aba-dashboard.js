@@ -24,7 +24,7 @@
   /* ---------- Pedacinhos de tela ---------- */
   function linhaCompromisso(x, mostrarData) {
     const feito = x.status === "feito";
-    const titulo = x._camp ? x.titulo : x.titulo || "(sem título)";
+    const titulo = x._camp ? x.titulo : x.titulo || x.marca || "(sem título)";
     const atraso = !feito && x.dia < hoje() ? `<span class="quando">há ${P.plural(-P.diasAte(x.dia), "dia", "dias")}</span>` : "";
     return `<div class="dash-linha${feito ? " feito" : ""}">
       <span class="cal-check t-${x._tipo}${feito ? " marcado" : ""}" data-tick="${P.esc(x.chave)}" data-feito="${feito ? "1" : "0"}" role="checkbox" aria-checked="${feito}" title="${feito ? "Feito. Clique para desmarcar" : "Marcar como feito"}">${feito ? P.ic("check", "ic-p") : ""}</span>

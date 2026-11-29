@@ -9,7 +9,7 @@
   const SEMANA = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
   const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 
-  let itens = [], prazos = [], nomesMarcas = [];
+  let itens = [], prazos = [], nomesMarcas = [], nomesCampanhas = [];
   let ano, mes, filtro = "todos", el = null;
 
   const nomeTipo = (t) => (t === "prazo" ? "Prazo" : (TIPOS.find((x) => x[0] === t) || [t, t])[1]);
@@ -69,9 +69,17 @@
       .sort((x, y) => (ORDEM_TIPO[x._tipo] ?? 9) - (ORDEM_TIPO[y._tipo] ?? 9));
   }
 
+  /* Itens seus sem detalhe aparecem como "Postar: HONOR"; com detalhe, "Postar: HONOR · vídeo 1" */
+  function rotuloDe(x) {
+    if (x._camp) return x.rotulo + x.titulo;
+    const t = String(x.titulo || "").trim(), m = String(x.marca || "").trim();
+    if (!t) return m ? `${nomeTipo(x._tipo)}: ${m}` : "(sem título)";
+    return m && !t.toLowerCase().includes(m.toLowerCase()) ? `${nomeTipo(x._tipo)}: ${m} · ${t}` : t;
+  }
+
   function itemHtml(x) {
     const feito = x.status === "feito";
-    const rotulo = x._camp ? x.rotulo + x.titulo : x.titulo || "(sem título)";
+    const rotulo = rotuloDe(x);
     const tique = x._camp ? x.chave : `c${x.id}`;
     return `<div role="button" tabindex="0" draggable="true" class="cal-item t-${x._tipo}${feito ? " feito" : ""}" data-item="${x._camp ? "p" : "c"}${x.id}" data-mover="${x._camp ? "p" : "c"}:${x._tipo}:${x.id}" title="${P.esc(rotulo + (x.marca && x.marca !== x.titulo ? " · " + x.marca : "") + (x._camp ? " (da campanha)" : ""))}">
       <span class="cal-check${feito ? " marcado" : ""}" data-tick="${P.esc(tique)}" data-feito="${feito ? "1" : "0"}" role="checkbox" aria-checked="${feito}" aria-label="${feito ? "Desmarcar" : "Marcar como feito"}" title="${feito ? "Feito. Clique para desmarcar" : "Marcar como feito"}">${feito ? P.ic("check", "ic-p") : ""}</span>
@@ -114,7 +122,7 @@
       const botao = `${i._camp ? `<button type="button" class="bt" style="height:28px" data-item="p${i.id}">${P.ic("maleta", "ic-p")}Abrir</button>` : ""}
         <button type="button" class="bt" style="height:28px" data-tick="${P.esc(i._camp ? i.chave : "c" + i.id)}" data-feito="0">${P.ic("check", "ic-p")}Feito</button>`;
       return `<div class="atraso"><span class="pilula t-${P.esc(i._tipo)}">${nomeTipo(i._tipo)}</span>
-        <span><b style="font-weight:500">${P.esc(i.titulo || "(sem título)")}</b>${i.marca && i.marca !== i.titulo ? ` <span class="fraco">· ${P.esc(i.marca)}</span>` : ""}${i._camp ? ' <span class="pilula p-rosa">campanha</span>' : ""}${P.seloExemplo(i)}</span>
+        <span><b style="font-weight:500">${P.esc(i._camp ? i.titulo : rotuloDe(i))}</b>${i._camp && i.marca && i.marca !== i.titulo ? ` <span class="fraco">· ${P.esc(i.marca)}</span>` : ""}${i._camp ? ' <span class="pilula p-rosa">campanha</span>' : ""}${P.seloExemplo(i)}</span>
         <span class="quando">${P.dataBR(i.data)} · há ${P.plural(dias, "dia", "dias")}</span>
         ${botao}</div>`;
     }).join("")}</div>`;
@@ -131,15 +139,18 @@
   function abrirForm(item = null, dataInicial = P.hoje()) {
     P.formulario({
       titulo: item ? "Editar no calendário" : `Adicionar em ${P.dataBR(dataInicial)}`,
-      valores: item || { data: dataInicial, tipo: "gravar", status: "a fazer" },
+      valores: item || { data: dataInicial, tipo: "postar", status: "a fazer" },
       campos: [
-        { n: "titulo", r: "O que é", obrig: true },
-        { n: "marca", r: "Marca", meia: true, lista: nomesMarcas },
+        { n: "marca", r: "Marca ou campanha", meia: true, lista: [...new Set([...nomesCampanhas, ...nomesMarcas])].sort() },
         { n: "tipo", r: "Tipo", tipo: "opcoes", meia: true, opcoes: TIPOS },
+        { n: "titulo", r: "Detalhe (opcional)", ajuda: "Ex.: vídeo 1, vídeo 2, stories" },
         { n: "data", r: "Data", tipo: "data", meia: true, obrig: true },
         { n: "status", r: "Status", tipo: "opcoes", meia: true, opcoes: [["a fazer", "A fazer"], ["feito", "Feito"]] }
       ],
       salvar: async (dados) => {
+        dados.titulo = String(dados.titulo || "").trim();
+        dados.marca = String(dados.marca || "").trim();
+        if (!dados.titulo && !dados.marca) { P.toast("Coloque a marca ou um detalhe", true); return false; }
         const ok = await P.gravar("calendario", dados, item ? item.id : null);
         if (ok) { P.toast(item ? "Atualizado" : "Adicionado ao calendário"); await carregar(); desenhar(); }
         return ok;
@@ -181,6 +192,7 @@
       P.ler("marcados", (q) => q.select("chave,marcado").like("chave", "cal:%"))
     ]);
     itens = lidos || [];
+    nomesCampanhas = [...new Set((camps || []).filter((c) => c.etapa !== "Arquivado" && c.etapa !== "Organização").flatMap((c) => [c.cliente, c.campanha]).map((n) => String(n || "").trim()).filter(Boolean))];
     ticks = {};
     (marcados || []).forEach((m) => { if (String(m.chave).startsWith("cal:")) ticks[m.chave] = m.marcado !== false; });
     /* Campanhas arquivadas (marcas que não responderam) não aparecem no calendário */
