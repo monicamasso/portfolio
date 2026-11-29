@@ -490,3 +490,6 @@ input,select,textarea,button{font-weight:inherit}
 .dash-sub.alerta{color:var(--vermelho)}
 .dash-vazio{font-size:12.5px;color:var(--gray-claro);padding:6px 4px}
 @media (max-width:900px){.dash-grade{grid-template-columns:1fr}}
+
+/* Campos lado a lado ficam alinhados mesmo quando só um deles tem texto de ajuda embaixo */
+.campo{align-content:start}
