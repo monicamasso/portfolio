@@ -111,12 +111,12 @@
     const extras = linhas.some((x) => P.num(x.gasto) || x.ads_ate);
     const soma = (k) => linhas.reduce((s, x) => s + P.num(x[k]), 0);
     const ordenadas = [...linhas].sort((a, b) => String(a.recebido || a.receber_ate || "9").localeCompare(String(b.recebido || b.receber_ate || "9")));
-    return `<div class="caixa fin-bloco">
+    return `<div class="caixa fin-bloco" data-fechamento="${P.esc(fechamento)}">
       <div class="caixa-titulo"><h2>${P.esc(nomeFechamento(fechamento))}</h2>
         <button type="button" class="bt" style="height:28px;margin-left:auto" data-novo-fin="${P.esc(fechamento)}">${P.ic("mais", "ic-p")}Nova</button></div>
       <div class="tabela-rolagem"><table class="tabela">
         <thead><tr><th>Marca</th><th style="width:90px">Pagamento</th><th>Recebido</th><th>Receber até</th>${extras ? "<th>ADS até</th>" : ""}<th class="num">Cachê</th><th class="num">Produto</th>${extras ? '<th class="num">Gasto</th>' : ""}<th>Status</th><th>Modalidade</th></tr></thead>
-        <tbody>${ordenadas.map((x) => `<tr class="clicavel" data-id="${x.id}">
+        <tbody>${ordenadas.map((x) => `<tr class="clicavel" draggable="true" data-id="${x.id}" title="Clique para editar ou arraste para outro fechamento">
           <td><b style="font-weight:500">${P.esc(x.marca || "(sem nome)")}</b>${x.pessoa === "Casal" ? ' <span class="pilula p-verde" title="Recebimento do casal: aqui está só a sua metade">casal</span>' : ""}${x.campanha_id ? ` <span class="fraco" title="Ligado a uma campanha">${P.ic("maleta", "ic-p")}</span>` : ""}${P.seloExemplo(x)}</td>
           <td>${pilulaParcela(x.parcela)}</td>
           <td class="fraco" style="white-space:nowrap">${P.dataBR(x.recebido)}</td>
@@ -139,8 +139,15 @@
     const l = filtrados();
     const futuro = l.filter((x) => !x.fechamento || x.fechamento === "futuro");
     const doAno = l.filter((x) => anoDe(x.fechamento) === ano);
-    const grupos = [...new Set(doAno.map((x) => x.fechamento))].sort().reverse();
-    P.$("#blocosFin", el).innerHTML = bloco("futuro", futuro) + (grupos.map((g) => bloco(g, doAno.filter((x) => x.fechamento === g))).join("")
+    const grupos = [...new Set(doAno.map((x) => x.fechamento))];
+    /* o mês atual e o próximo aparecem sempre (mesmo vazios), para dar onde soltar ao arrastar */
+    if (ano === String(new Date().getFullYear())) {
+      const d = new Date();
+      [P.iso(new Date(d.getFullYear(), d.getMonth(), 1)), P.iso(new Date(d.getFullYear(), d.getMonth() + 1, 1))].map((x) => x.slice(0, 7))
+        .forEach((m) => { if (!grupos.includes(m)) grupos.push(m); }); /* em dezembro, o próximo é janeiro do ano seguinte */
+    }
+    grupos.sort().reverse();
+    P.$("#blocosFin", el).innerHTML = bloco("futuro", futuro) + (grupos.map((g) => bloco(g, l.filter((x) => x.fechamento === g))).join("")
       || `<div class="caixa vazio">Nenhum recebimento em ${ano}${busca ? " com essa busca" : ""}.</div>`);
   }
 
@@ -254,6 +261,44 @@
         if (n) return abrirForm(null, n.dataset.novoFin);
         const tr = e.target.closest("tr[data-id]");
         if (tr) abrirForm(itens.find((x) => x.id === Number(tr.dataset.id)));
+      });
+
+      /* Arrastar uma linha para outro fechamento (ex.: de Novembro para Dezembro) */
+      let arrastado = null;
+      el.addEventListener("dragstart", (e) => {
+        const tr = e.target.closest("tr[data-id]");
+        if (!tr) return;
+        arrastado = Number(tr.dataset.id);
+        tr.classList.add("arrastando");
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", tr.dataset.id);
+      });
+      el.addEventListener("dragend", (e) => {
+        const tr = e.target.closest("tr[data-id]");
+        if (tr) tr.classList.remove("arrastando");
+        P.$$(".fin-bloco.solta", el).forEach((b) => b.classList.remove("solta"));
+      });
+      el.addEventListener("dragover", (e) => {
+        const b = e.target.closest(".fin-bloco");
+        if (!b || arrastado == null) return;
+        e.preventDefault();
+        P.$$(".fin-bloco.solta", el).forEach((x) => x !== b && x.classList.remove("solta"));
+        b.classList.add("solta");
+      });
+      el.addEventListener("drop", async (e) => {
+        const b = e.target.closest(".fin-bloco");
+        if (!b || arrastado == null) return;
+        e.preventDefault();
+        b.classList.remove("solta");
+        const id = arrastado, destino = b.dataset.fechamento;
+        arrastado = null;
+        const x = itens.find((i) => i.id === id);
+        if (!x || (x.fechamento || "futuro") === destino) return;
+        if (await P.gravar("financeiro", { fechamento: destino }, id)) {
+          x.fechamento = destino;
+          P.toast(`${x.marca} foi para ${nomeFechamento(destino)}`);
+          desenhar();
+        }
       });
     }
   };
