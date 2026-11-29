@@ -20,7 +20,7 @@
   const NOTAS = [["Emitida", "verde"], ["Emitir", "amarelo"], ["Não é necessário", "marrom"]];
   const CONTRATOS = [["Assinado", "verde"], ["Pendente de assinatura", "amarelo"], ["Não é necessário", "marrom"], ["Enviar", "cinza"]];
   const PRIORIDADES = [["Alta 🔥", "vermelho"], ["Média", "amarelo"], ["Baixa", "verde"]];
-  const PLATAFORMAS = ["Storm", "Comû", "MIS", "Squid", "SI", "Noovid", "Creatify", "Whatsapp", "Instagram", "E-mail", "Flip", "AllFluence", "Creator ADS"];
+  const PLATAFORMAS = [["Storm", "verde"], ["Comû", "cinza"], ["MIS", "roxo"], ["Squid", "marrom"], ["SI", "amarelo"], ["Noovid", "rosa"], ["Creatify", "azul"], ["Whatsapp", "verde"], ["Instagram", "roxo"], ["E-mail", "amarelo"], ["Flip", "azul"], ["AllFluence", "rosa"], ["Creator ADS", "laranja"]];
 
   const cor = (lista, v) => COR[(lista.find((x) => x[0] === v) || [0, "cinza"])[1]];
   const pilula = (lista, v, bolinha = true) => (v ? `<span class="pilula ${bolinha ? "p-bolinha " : ""}${cor(lista, v)}">${P.esc(v)}</span>` : "");
@@ -69,8 +69,10 @@
     });
   }
 
+  /* Conteúdo já entregue: do status "Enviar para Aprovação" em diante (na ordem dos seus status) */
+  const entregue = (x) => { const i = STATUS.findIndex((s) => s[0] === x.status), corte = STATUS.findIndex((s) => s[0] === "Enviar para Aprovação"); return i >= 0 && corte >= 0 && i >= corte; };
   function etiquetaPrazo(x) {
-    if (!x.prazo || finalizada(x) || arquivada(x) || x.status === "Concluído") return "";
+    if (!x.prazo || finalizada(x) || arquivada(x) || entregue(x) || x.status === "Concluído") return "";
     const d = P.diasAte(x.prazo);
     if (d < 0) return `<span class="pilula p-vermelho">atrasada ${P.plural(-d, "dia", "dias")}</span>`;
     if (d === 0) return '<span class="pilula p-amarelo">vence hoje</span>';
@@ -164,7 +166,8 @@
 
   /* ---------- Formulário ---------- */
   function abrirForm(x = null, etapaInicial = null) {
-    const op = (l) => [["", "Não definido"], ...l.map(([v]) => [v, v])];
+    /* opções coloridas: [valor, texto, cor] (as cores são as do seu Notion) */
+    const op = (l) => [["", "Vazio", ""], ...l.map(([v, c]) => [v, v, COR[c] || "p-cinza"])];
     P.formulario({
       titulo: x ? "Editar campanha" : "Adicionar campanha",
       valores: x ? { ...x, etapa: etapaDe(x) } : { etapa: etapaInicial || ETAPAS[0][0], status: "Aguardando Produtos", qtd: 1, pagamento: "Nada pago", favorita: false },
@@ -172,21 +175,21 @@
         { n: "campanha", r: "Campanha / marca", obrig: true },
         { n: "emoji", r: "Emoji do card", meia: true, ajuda: "Opcional. Ex: 📱" },
         { n: "cliente", r: "Cliente", meia: true, lista: nomesMarcas },
-        { n: "etapa", r: "Etapa (coluna do quadro)", tipo: "opcoes", meia: true, opcoes: ETAPAS.map(([v]) => [v, v]) },
-        { n: "status", r: "Status", tipo: "opcoes", meia: true, opcoes: STATUS.map(([v]) => [v, v]) },
-        { n: "tipo", r: "Tipo de conteúdo", tipo: "opcoes", meia: true, opcoes: op(TIPOS) },
-        { n: "plataforma", r: "Plataforma de abordagem", meia: true, lista: PLATAFORMAS },
+        { n: "etapa", r: "Etapa (coluna do quadro)", tipo: "pilulas", meia: true, opcoes: ETAPAS.map(([v, c]) => [v, v, COR[c] || "p-cinza"]) },
+        { n: "status", r: "Status", tipo: "pilulas", meia: true, opcoes: STATUS.map(([v, c]) => [v, v, "p-bolinha " + (COR[c] || "p-cinza")]) },
+        { n: "tipo", r: "Tipo de conteúdo", tipo: "pilulas", meia: true, opcoes: op(TIPOS) },
+        { n: "plataforma", r: "Plataforma de abordagem", tipo: "pilulas", livre: true, meia: true, opcoes: op(PLATAFORMAS) },
         { n: "valor", r: "Cachê (R$)", tipo: "dinheiro", meia: true },
         { n: "permuta", r: "Valor da permuta (R$)", tipo: "dinheiro", meia: true },
         { n: "qtd", r: "Quantidade de vídeos", tipo: "numero", meia: true },
-        { n: "pagamento", r: "Pagamento", tipo: "opcoes", meia: true, opcoes: op(PAGAMENTOS) },
+        { n: "pagamento", r: "Pagamento", tipo: "pilulas", meia: true, opcoes: op(PAGAMENTOS) },
         { n: "dia_gravacao", r: "Dia de gravação", tipo: "data", meia: true, ajuda: "Aparece sozinho no Calendário" },
         { n: "dia_edicao", r: "Dia de edição", tipo: "data", meia: true, ajuda: "Aparece sozinho no Calendário" },
         { n: "prazo", r: "Prazo de entrega", tipo: "data", meia: true },
         { n: "previsao_pagamento", r: "Previsão de pagamento", tipo: "data", meia: true },
-        { n: "nota_fiscal", r: "Nota fiscal", tipo: "opcoes", meia: true, opcoes: op(NOTAS) },
-        { n: "contrato", r: "Contrato", tipo: "opcoes", meia: true, opcoes: op(CONTRATOS) },
-        { n: "prioridade", r: "Prioridade", tipo: "opcoes", meia: true, opcoes: op(PRIORIDADES) },
+        { n: "nota_fiscal", r: "Nota fiscal", tipo: "pilulas", meia: true, opcoes: op(NOTAS) },
+        { n: "contrato", r: "Contrato", tipo: "pilulas", meia: true, opcoes: op(CONTRATOS) },
+        { n: "prioridade", r: "Prioridade", tipo: "pilulas", meia: true, opcoes: op(PRIORIDADES) },
         { n: "telefone", r: "Telefone", tipo: "tel", meia: true },
         { n: "obs", r: "Anotações (briefing, roteiro, links)", tipo: "area", ajuda: x && x.notion_url ? `Veio do Notion: <a href="${P.esc(x.notion_url)}" target="_blank" rel="noopener">abrir o card original</a>` : "" },
         { n: "favorita", r: "Destacar com estrela", tipo: "caixinha" }

@@ -160,15 +160,15 @@
       valores: x ? { ...x, campanha_id: x.campanha_id ? String(x.campanha_id) : "" } : { fechamento, status: "Em andamento", campanha_id: "" },
       campos: [
         { n: "marca", r: "Marca", obrig: true, lista: [...new Set(camps.map((c) => c.campanha))] },
-        { n: "parcela", r: "Pagamento", tipo: "opcoes", meia: true, opcoes: PARCELAS, ajuda: "Único ou dividido (metade antes e metade depois)" },
+        { n: "parcela", r: "Pagamento", tipo: "pilulas", meia: true, opcoes: PARCELAS.map(([v, t]) => [v, t, v ? "p-amarelo" : "p-cinza"]), ajuda: "Único ou dividido (metade antes e metade depois)" },
         { n: "campanha_id", r: "Ligado à campanha", tipo: "opcoes", meia: true, opcoes: opCamp, ajuda: "Quando marcar Recebido, a campanha fica como Paga sozinha" },
         { n: "fechamento", r: "Fechamento", tipo: "opcoes", meia: true, opcoes: opcoesFechamento(x && x.fechamento) },
         { n: "recebido", r: "Recebido em", tipo: "data", meia: true },
         { n: "receber_ate", r: "Receber até", tipo: "data", meia: true },
         { n: "cache", r: "Cachê (R$)", tipo: "dinheiro", meia: true },
         { n: "produto", r: "Produto (R$)", tipo: "dinheiro", meia: true },
-        { n: "status", r: "Status", tipo: "opcoes", meia: true, opcoes: STATUS.map(([v]) => [v, v]) },
-        { n: "modalidade", r: "Modalidade", tipo: "opcoes", meia: true, opcoes: [["", "Não definida"], ...MODALIDADES.map(([v]) => [v, v])] },
+        { n: "status", r: "Status", tipo: "pilulas", meia: true, opcoes: STATUS.map(([v, c]) => [v, v, "p-bolinha " + c]) },
+        { n: "modalidade", r: "Modalidade", tipo: "pilulas", livre: true, meia: true, opcoes: [["", "Vazio", ""], ...MODALIDADES.map(([v, c]) => [v, v, c])] },
         { n: "gasto", r: "Gasto (R$)", tipo: "dinheiro", meia: true },
         { n: "ads_ate", r: "ADS até", tipo: "data", meia: true }
       ],

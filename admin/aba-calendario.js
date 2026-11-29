@@ -20,17 +20,38 @@
   const DEPOIS_DA_EDICAO = ["Enviar para Aprovação", "Aguardando Aprovação", "Postar", "Aguardando Pagamento", "Emitir NF", "Concluído", "Entregue"];
   const etapaPos = (c) => ETAPAS.indexOf(c.etapa || (c.ativa === false ? "Finalizado" : "Negociação"));
   const concluida = (c) => c.status === "Entregue" || c.status === "Concluído" || c.etapa === "Finalizado" || c.ativa === false;
-  const gravou = (c) => concluida(c) || etapaPos(c) >= ETAPAS.indexOf("Pós-Produção");
+  const gravou = (c) => concluida(c) || etapaPos(c) >= ETAPAS.indexOf("Pós-Produção") || editou(c); /* se já editou, já gravou */
   const editou = (c) => concluida(c) || etapaPos(c) >= ETAPAS.indexOf("Aguardando Pagamento") || DEPOIS_DA_EDICAO.includes(c.status);
 
   /* Os compromissos que vêm sozinhos das campanhas: gravar, editar e prazo de entrega */
+  /* Checklist: o que você ticou fica na tabela "marcados" (chave cal:tipo:id).
+     Se você ticou ou desticou, vale o seu tique; se não mexeu, vale o automático pela etapa/status. */
+  let ticks = {};
+  const comTique = (chave, auto) => (chave in ticks ? (ticks[chave] ? "feito" : "a fazer") : auto ? "feito" : "a fazer");
   function daCampanha(c) {
     const base = { _camp: true, id: c.id, titulo: c.campanha || "Campanha", marca: c.cliente };
     return [
-      c.dia_gravacao && { ...base, _tipo: "gravar", data: c.dia_gravacao, rotulo: "Gravar: ", status: gravou(c) ? "feito" : "a fazer" },
-      c.dia_edicao && { ...base, _tipo: "editar", data: c.dia_edicao, rotulo: "Editar: ", status: editou(c) ? "feito" : "a fazer" },
-      c.prazo && { ...base, _tipo: "prazo", data: c.prazo, rotulo: "Prazo: ", status: concluida(c) ? "feito" : "a fazer" }
+      c.dia_gravacao && { ...base, _tipo: "gravar", data: c.dia_gravacao, rotulo: "Gravar: ", chave: `cal:gravar:${c.id}`, status: comTique(`cal:gravar:${c.id}`, gravou(c)) },
+      c.dia_edicao && { ...base, _tipo: "editar", data: c.dia_edicao, rotulo: "Editar: ", chave: `cal:editar:${c.id}`, status: comTique(`cal:editar:${c.id}`, editou(c)) },
+      c.prazo && { ...base, _tipo: "prazo", data: c.prazo, rotulo: "Prazo: ", chave: `cal:prazo:${c.id}`, status: comTique(`cal:prazo:${c.id}`, concluida(c) || DEPOIS_DA_EDICAO.includes(c.status)) }
     ].filter(Boolean);
+  }
+
+  /* Ticar ou desticar um item (do calendário ou de uma campanha) */
+  async function alternar(tk) {
+    const chave = tk.dataset.tick, feito = tk.dataset.feito !== "1";
+    if (chave.startsWith("cal:")) {
+      ticks[chave] = feito;
+      desenhar();
+      try {
+        const { error } = await banco.from("marcados").upsert({ chave, marcado: feito, atualizado_em: new Date().toISOString() });
+        if (error) throw error;
+      } catch (e) { P.toast(P.erroAmigavel(e, "marcados"), true); }
+    } else {
+      const id = Number(chave.slice(1)), item = itens.find((x) => x.id === id);
+      if (await P.gravar("calendario", { status: feito ? "feito" : "a fazer" }, id)) { if (item) item.status = feito ? "feito" : "a fazer"; desenhar(); }
+    }
+    P.toast(feito ? "Feito!" : "Voltou para a fazer");
   }
 
   /* Junta os itens do calendário com o que vem das campanhas */
@@ -45,8 +66,10 @@
   function itemHtml(x) {
     const feito = x.status === "feito";
     const rotulo = x._camp ? x.rotulo + x.titulo : x.titulo || "(sem título)";
-    return `<button type="button" class="cal-item t-${x._tipo}${feito ? " feito" : ""}" data-item="${x._camp ? "p" : "c"}${x.id}" title="${P.esc(rotulo + (x.marca && x.marca !== x.titulo ? " · " + x.marca : "") + (x._camp ? " (da campanha)" : ""))}">
-      ${feito ? P.ic("check", "ic-p") : x._camp ? P.ic("maleta", "ic-p") : ""}<span>${P.esc(rotulo)}</span></button>`;
+    const tique = x._camp ? x.chave : `c${x.id}`;
+    return `<div role="button" tabindex="0" class="cal-item t-${x._tipo}${feito ? " feito" : ""}" data-item="${x._camp ? "p" : "c"}${x.id}" title="${P.esc(rotulo + (x.marca && x.marca !== x.titulo ? " · " + x.marca : "") + (x._camp ? " (da campanha)" : ""))}">
+      <span class="cal-check${feito ? " marcado" : ""}" data-tick="${P.esc(tique)}" data-feito="${feito ? "1" : "0"}" role="checkbox" aria-checked="${feito}" aria-label="${feito ? "Desmarcar" : "Marcar como feito"}" title="${feito ? "Feito. Clique para desmarcar" : "Marcar como feito"}">${feito ? P.ic("check", "ic-p") : ""}</span>
+      <span class="cal-rotulo">${P.esc(rotulo)}</span></div>`;
   }
 
   function grade() {
@@ -81,9 +104,9 @@
     if (!lista.length) return `<div class="vazio">Nada ficou pra trás. Tudo em dia!</div>`;
     return `<div class="atrasos">${lista.map((i) => {
       const dias = -P.diasAte(i.data);
-      const botao = i._camp
-        ? `<button type="button" class="bt" style="height:28px" data-item="p${i.id}">${P.ic("maleta", "ic-p")}Abrir campanha</button>`
-        : `<button type="button" class="bt" style="height:28px" data-feito="${i.id}">${P.ic("check", "ic-p")}Feito</button>`;
+      /* "Feito" tica o item; nas campanhas dá também para abrir a ficha */
+      const botao = `${i._camp ? `<button type="button" class="bt" style="height:28px" data-item="p${i.id}">${P.ic("maleta", "ic-p")}Abrir</button>` : ""}
+        <button type="button" class="bt" style="height:28px" data-tick="${P.esc(i._camp ? i.chave : "c" + i.id)}" data-feito="0">${P.ic("check", "ic-p")}Feito</button>`;
       return `<div class="atraso"><span class="pilula t-${P.esc(i._tipo)}">${nomeTipo(i._tipo)}</span>
         <span><b style="font-weight:500">${P.esc(i.titulo || "(sem título)")}</b>${i.marca && i.marca !== i.titulo ? ` <span class="fraco">· ${P.esc(i.marca)}</span>` : ""}${i._camp ? ' <span class="pilula p-rosa">campanha</span>' : ""}${P.seloExemplo(i)}</span>
         <span class="quando">${P.dataBR(i.data)} · há ${P.plural(dias, "dia", "dias")}</span>
@@ -127,7 +150,12 @@
       pe: `<div class="direita"><button type="button" class="bt bt-rosa" data-add>${P.ic("mais", "ic-p")}Adicionar neste dia</button></div>`
     });
     P.$("[data-add]", f).addEventListener("click", () => abrirForm(null, iso));
-    f.addEventListener("click", (e) => { const b = e.target.closest("[data-item]"); if (b) abrirItem(b.dataset.item); });
+    f.addEventListener("click", async (e) => {
+      const tk = e.target.closest("[data-tick]");
+      if (tk) { await alternar(tk); P.fecharJanela(); abrirDia(iso); return; }
+      const b = e.target.closest("[data-item]");
+      if (b) abrirItem(b.dataset.item);
+    });
   }
 
   function abrirItem(chave) {
@@ -141,11 +169,14 @@
   }
 
   async function carregar() {
-    const [lidos, camps] = await Promise.all([
+    const [lidos, camps, marcados] = await Promise.all([
       P.ler("calendario", (q) => q.select("*").order("data", { ascending: true })),
-      P.ler("campanhas", (q) => q.select("id,campanha,cliente,prazo,status,ativa,etapa,dia_gravacao,dia_edicao"))
+      P.ler("campanhas", (q) => q.select("id,campanha,cliente,prazo,status,ativa,etapa,dia_gravacao,dia_edicao")),
+      P.ler("marcados", (q) => q.select("chave,marcado").like("chave", "cal:%"))
     ]);
     itens = lidos || [];
+    ticks = {};
+    (marcados || []).forEach((m) => { if (String(m.chave).startsWith("cal:")) ticks[m.chave] = m.marcado !== false; });
     /* Campanhas arquivadas (marcas que não responderam) não aparecem no calendário */
     prazos = (camps || []).filter((c) => (c.prazo || c.dia_gravacao || c.dia_edicao) && c.etapa !== "Arquivado" && c.etapa !== "Organização");
     P.conferirCampos("calendario", itens, CAMPOS);
@@ -184,11 +215,8 @@
         if (t.closest("#esteMes")) { ano = new Date().getFullYear(); mes = new Date().getMonth(); return desenhar(); }
         const chip = t.closest("[data-tipo]");
         if (chip) { filtro = chip.dataset.tipo; return desenhar(); }
-        const feito = t.closest("[data-feito]");
-        if (feito) {
-          if (await P.gravar("calendario", { status: "feito" }, Number(feito.dataset.feito))) { P.toast("Marcado como feito"); await carregar(); desenhar(); }
-          return;
-        }
+        const tk = t.closest("[data-tick]");
+        if (tk) return alternar(tk); /* a bolinha (ou o botão Feito) tica sem abrir a ficha */
         const item = t.closest("[data-item]");
         if (item) return abrirItem(item.dataset.item);
         const ver = t.closest("[data-ver]");

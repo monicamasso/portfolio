@@ -296,6 +296,13 @@ P.janela = ({ titulo, corpo, pe = "", larga = false }) => {
 
 /* Formulário em janela.
    campos: [{ n: nome no banco, r: rótulo, tipo: texto|email|tel|data|numero|dinheiro|area|opcoes|caixinha, opcoes: [[valor, texto]], lista: [...sugestões], meia: true, obrig: true, ajuda }] */
+/* A etiqueta que aparece no campo de escolha colorido */
+const pilulaDaEscolha = (c, v) => {
+  const op = (c.opcoes || []).find((o) => String(o[0]) === String(v == null ? "" : v));
+  if (!v && (!op || op[0] === "")) return `<span class="fraco escolha-vazio">${P.esc(op ? op[1] : "Vazio")}</span>`;
+  return `<span class="pilula ${op ? op[2] || "p-cinza" : "p-cinza"}">${P.esc(op ? op[1] : v)}</span>`;
+};
+
 P.formulario = ({ titulo, campos, valores = {}, salvar, apagar }) => {
   const campoHtml = (c, i) => {
     const id = "f" + i, v = valores[c.n];
@@ -304,6 +311,10 @@ P.formulario = ({ titulo, campos, valores = {}, salvar, apagar }) => {
     let input;
     if (c.tipo === "area") input = `<textarea id="${id}" name="${c.n}">${P.esc(v)}</textarea>`;
     else if (c.tipo === "opcoes") input = `<select id="${id}" name="${c.n}">${c.opcoes.map(([val, txt]) => `<option value="${P.esc(val)}"${String(v) === String(val) ? " selected" : ""}>${P.esc(txt)}</option>`).join("")}</select>`;
+    /* Etiquetas coloridas, como no Notion: mostra a escolhida e abre a lista ao clicar.
+       opcoes: [[valor, texto, classe de cor]]; livre: true deixa escrever uma opção nova */
+    else if (c.tipo === "pilulas") input = `<input type="hidden" name="${c.n}" value="${P.esc(v == null ? "" : v)}">
+      <div class="escolha" data-escolha="${i}"><button type="button" class="escolha-atual" id="${id}" aria-haspopup="listbox">${pilulaDaEscolha(c, v)}</button></div>`;
     else if (c.tipo === "caixinha") return `<label class="campo-check"><input type="checkbox" name="${c.n}"${v ? " checked" : ""}> ${P.esc(c.r)}</label>`;
     else if (c.tipo === "dinheiro") input = `<input id="${id}" name="${c.n}" type="text" inputmode="decimal" placeholder="0,00" value="${v == null || v === "" ? "" : P.esc(P.num(v).toFixed(2).replace(".", ","))}">`;
     else {
@@ -340,6 +351,41 @@ P.formulario = ({ titulo, campos, valores = {}, salvar, apagar }) => {
   };
   P.$("[data-salvar]", f).addEventListener("click", enviar);
   form.addEventListener("submit", (e) => { e.preventDefault(); enviar(); });
+
+  /* Abrir e escolher nas etiquetas coloridas */
+  const fecharMenus = () => P.$$(".escolha-menu", f).forEach((m) => m.remove());
+  f.addEventListener("click", (e) => {
+    const atual = e.target.closest(".escolha-atual");
+    const op = e.target.closest("[data-valor]");
+    if (op) {
+      const caixa = op.closest(".escolha"), c = campos[Number(caixa.dataset.escolha)];
+      let valor = op.dataset.valor;
+      if (op.hasAttribute("data-nova")) {
+        valor = (prompt(`Nova opção para "${c.r}":`) || "").trim();
+        if (!valor) return;
+        if (!c.opcoes.some((o) => o[0] === valor)) c.opcoes.push([valor, valor, "p-cinza"]);
+      }
+      form.elements[c.n].value = valor;
+      P.$(".escolha-atual", caixa).innerHTML = pilulaDaEscolha(c, valor);
+      fecharMenus();
+      return;
+    }
+    if (atual) {
+      const caixa = atual.closest(".escolha"), aberto = P.$(".escolha-menu", caixa);
+      fecharMenus();
+      if (aberto) return;
+      const c = campos[Number(caixa.dataset.escolha)], agora = form.elements[c.n].value;
+      const menu = document.createElement("div");
+      menu.className = "escolha-menu";
+      menu.setAttribute("role", "listbox");
+      menu.innerHTML = `<div class="escolha-dica">Selecione uma opção</div>` + c.opcoes.map(([val, txt, cor]) =>
+        `<button type="button" class="escolha-op${String(val) === String(agora) ? " atual" : ""}" data-valor="${P.esc(val)}" role="option">${val === "" ? `<span class="fraco">${P.esc(txt || "Vazio")}</span>` : `<span class="pilula ${cor || "p-cinza"}">${P.esc(txt)}</span>`}</button>`).join("")
+        + (c.livre ? `<button type="button" class="escolha-op" data-valor="" data-nova><span class="fraco">+ Escrever outra</span></button>` : "");
+      caixa.appendChild(menu);
+      return;
+    }
+    if (!e.target.closest(".escolha-menu")) fecharMenus();
+  });
   if (apagar) P.$("[data-apagar]", f).addEventListener("click", async () => { if (await apagar()) P.fecharJanela(); });
 };
 

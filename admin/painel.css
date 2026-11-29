@@ -196,8 +196,13 @@ tr.arrastando td{background:var(--pink-suave)!important}
 .cal-mais-add{position:absolute;top:5px;right:5px;width:24px;height:24px;border-radius:50%;border:0;background:var(--pink-suave);color:var(--pink);display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .15s}
 .cal-dia:hover .cal-mais-add,.cal-mais-add:focus-visible{opacity:1}
 .cal-item{display:flex;align-items:center;gap:5px;width:100%;border:0;text-align:left;padding:2px 6px;border-radius:6px;font-size:11.5px;line-height:1.35;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.cal-item span{overflow:hidden;text-overflow:ellipsis}
-.cal-item.feito span{text-decoration:line-through;opacity:.6}
+.cal-item .cal-rotulo{overflow:hidden;text-overflow:ellipsis}
+.cal-item.feito .cal-rotulo{text-decoration:line-through;opacity:.6}
+/* bolinha para ticar */
+.cal-check{flex:none;width:13px;height:13px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;opacity:.7;cursor:pointer;transition:transform .1s}
+.cal-check:hover{transform:scale(1.2);opacity:1}
+.cal-check.marcado{background:currentColor;opacity:1}
+.cal-check .ic{width:9px;height:9px;stroke:#fff;stroke-width:3}
 .t-gravar{background:var(--azul-bg);color:var(--azul)}
 .t-editar{background:var(--roxo-bg);color:var(--roxo)}
 .t-postar{background:var(--verde-bg);color:var(--verde)}
@@ -367,3 +372,15 @@ tr.arrastando td{background:var(--pink-suave)!important}
 /* Linha rosa que mostra onde o card vai cair ao arrastar */
 .linha-soltar{height:3px;border-radius:3px;background:var(--pink);margin:-2px 2px}
 .pilula.p-escuro{background:#1f1f1f;color:#fff}
+
+/* Campos de escolha com etiquetas coloridas (como no Notion) */
+.escolha{position:relative}
+.escolha-atual{width:100%;min-height:38px;display:flex;align-items:center;padding:4px 10px;border-radius:10px;border:1px solid var(--line);background:var(--white);cursor:pointer;text-align:left}
+.escolha-atual:hover{border-color:var(--gray-claro)}
+.escolha-atual .pilula{font-size:12px}
+.escolha-vazio{font-size:12.5px}
+.escolha-menu{position:absolute;z-index:20;top:calc(100% + 4px);left:0;min-width:100%;max-height:260px;overflow-y:auto;background:var(--white);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 30px -12px rgba(0,0,0,.3);padding:6px;display:flex;flex-direction:column;gap:2px}
+.escolha-dica{font-size:11px;color:var(--gray-claro);padding:4px 8px 6px}
+.escolha-op{display:flex;align-items:center;border:0;background:none;border-radius:8px;padding:5px 8px;cursor:pointer;text-align:left}
+.escolha-op:hover,.escolha-op.atual{background:#f4f4f4}
+.escolha-op .pilula{font-size:11.5px;height:21px;padding:0 9px}
