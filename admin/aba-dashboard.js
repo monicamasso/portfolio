@@ -60,7 +60,7 @@
     const somaHoje = pagHoje.reduce((s, f) => s + P.num(f.cache), 0);
 
     /* Notas fiscais para emitir */
-    const notas = camps.filter((c) => !(P.agenda && P.agenda.arquivada(c)) && (c.nota_fiscal === "Emitir" || c.status === "Emitir NF"));
+    const notas = camps.filter((c) => !(P.agenda && P.agenda.arquivada(c)) && c.nota_fiscal !== "Emitida" && (c.nota_fiscal === "Emitir" || c.status === "Emitir NF"));
 
     const dataLonga = P.paraData(h).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
     const pendHoje = deHoje.filter((x) => x.status !== "feito").length;
@@ -78,6 +78,7 @@
         ${caixa("Notas fiscais para emitir", "", notas.length ? notas.map((c) => `<div class="dash-linha">
             <span class="dash-titulo" data-abrir="${c.id}" title="Abrir a campanha">${c.emoji ? P.esc(c.emoji) + " " : ""}<b>${P.esc(c.campanha)}</b></span>
             <span class="dash-valor">${P.num(c.valor) ? P.moeda(c.valor) : ""}</span>
+            <button type="button" class="bt" style="height:26px" data-emitida="${c.id}" title="Marcar a nota fiscal como emitida">${P.ic("check", "ic-p")}Emitida</button>
             <button type="button" class="bt" style="height:26px" data-abrir="${c.id}">Abrir</button></div>`).join("") : vazio("Nenhuma nota pendente."))}
         ${caixa("Ficou pra trás", "do calendário", atrasados.length ? atrasados.slice(0, 8).map((x) => linhaCompromisso(x, true)).join("") + (atrasados.length > 8 ? `<div class="dash-vazio">+${atrasados.length - 8} no Calendário</div>` : "") : vazio("Nada atrasado. Tudo em dia!"))}
         ${caixa("Próximos 3 dias", "", proximos.length ? proximos.map((x) => linhaCompromisso(x, true)).join("") : vazio("Nada marcado pros próximos dias."), " dash-largo")}
@@ -118,6 +119,13 @@
     desenhar();
   }
 
+  /* Nota fiscal emitida: a campanha passa a "Nota fiscal: Emitida" e sai da lista */
+  async function marcarEmitida(id) {
+    const c = camps.find((x) => x.id === id);
+    if (!c) return;
+    if (await P.gravar("campanhas", { nota_fiscal: "Emitida" }, id)) { c.nota_fiscal = "Emitida"; P.toast(`Nota da ${c.campanha} marcada como emitida`); desenhar(); }
+  }
+
   async function marcarRecebido(id) {
     const f = fin.find((x) => x.id === id);
     if (!f) return;
@@ -144,6 +152,8 @@
         if (tk) return alternar(tk);
         const r = e.target.closest("[data-recebido]");
         if (r) return marcarRecebido(Number(r.dataset.recebido));
+        const em = e.target.closest("[data-emitida]");
+        if (em) return marcarEmitida(Number(em.dataset.emitida));
         const ab = e.target.closest("[data-abrir]");
         if (ab) P.ir("campanhas", { abrir: Number(ab.dataset.abrir) });
       });
