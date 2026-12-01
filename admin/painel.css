@@ -523,3 +523,16 @@ input,select,textarea,button{font-weight:inherit}
 .fin-resumo{display:grid;gap:6px}
 .fin-resumo-linha{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:7px 10px;border-radius:8px;background:#fafafa;font-size:12.5px}
 .fin-resumo-linha .direita{margin-left:auto;display:flex;align-items:center;gap:8px;white-space:nowrap}
+
+/* Datas conforme o Status, na ficha da campanha */
+.datas-status{grid-column:1/-1;display:grid;gap:8px;background:var(--pink-suave);border-radius:12px;padding:12px 14px}
+.datas-status[hidden],.datas-grupo[hidden],.datas-resumo[hidden]{display:none}
+.datas-grupo{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+.datas-grupo .campo-check{padding-bottom:10px}
+.datas-resumo{margin:0;font-size:12px;color:var(--gray)}
+@media (max-width:560px){.datas-grupo{grid-template-columns:1fr}}
+.t-nf{background:#fbf1d0;color:#8a6100}
+.t-pagamento{background:#fde2e1;color:#b3261e}
+
+/* Cartões das campanhas já feitos viram registro do dia: legíveis, sem risco */
+.cal-item.feito.registro,.cal-item.feito.registro .cal-rotulo{text-decoration:none;opacity:1}

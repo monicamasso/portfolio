@@ -5,15 +5,21 @@
 (() => {
   const CAMPOS = ["titulo", "marca", "tipo", "data", "status"];
   const TIPOS = [["gravar", "Gravar"], ["editar", "Editar"], ["postar", "Postar"]];
-  const ORDEM_TIPO = { gravar: 0, editar: 1, postar: 2, prazo: 3 };
+  const ORDEM_TIPO = { gravar: 0, editar: 1, postar: 2, prazo: 3, nf: 4, pagamento: 5 };
+  const EXTRAS = { prazo: "Prazo", nf: "NF", pagamento: "Pagamento" };
+  /* nome do cartão depois de feito: mostra o que aconteceu naquele dia */
+  const FEITO = { gravar: "Gravado: ", editar: "Editado: ", postar: "Postado: ", nf: "NF emitida: ", pagamento: "Pago: " };
+  const CAMPO_DATA = { gravar: "dia_gravacao", editar: "dia_edicao", postar: "dia_postagem", prazo: "prazo", nf: "dia_nf", pagamento: "previsao_pagamento" };
   const SEMANA = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
   const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 
   let itens = [], prazos = [], nomesMarcas = [], nomesCampanhas = [];
   let ano, mes, filtro = "todos", el = null;
 
-  const nomeTipo = (t) => (t === "prazo" ? "Prazo" : (TIPOS.find((x) => x[0] === t) || [t, t])[1]);
+  const nomeTipo = (t) => EXTRAS[t] || (TIPOS.find((x) => x[0] === t) || [t, t])[1];
 
+  /* postado: concluída ou já na parte de pagamento */
+  const postou = (c) => concluida(c) || ["Aguardando Pagamento", "Emitir NF"].includes(c.status);
   /* Campanhas: a gravação conta como feita quando a campanha chega na Pós-Produção,
      a edição quando chega em aprovação, postagem ou depois, e o prazo quando foi concluída */
   const ETAPAS = ["Arquivado", "Negociação", "Pré-Produção", "Produção", "Pós-Produção", "Aguardando Pagamento", "Finalizado"];
@@ -30,12 +36,21 @@
   const comTique = (chave, auto) => (chave in ticks ? (ticks[chave] ? "feito" : "a fazer") : auto ? "feito" : "a fazer");
   function daCampanha(c) {
     const base = { _camp: true, id: c.id, titulo: c.campanha || "Campanha", marca: c.cliente };
+    const um = (tipo, data, rotulo, auto) => {
+      if (!data) return null;
+      const chave = `cal:${tipo}:${c.id}`, status = comTique(chave, auto);
+      return { ...base, _tipo: tipo, data, chave, status, rotulo: status === "feito" && FEITO[tipo] ? FEITO[tipo] : rotulo };
+    };
     return [
-      c.dia_gravacao && { ...base, _tipo: "gravar", data: c.dia_gravacao, rotulo: "Gravar: ", chave: `cal:gravar:${c.id}`, status: comTique(`cal:gravar:${c.id}`, gravou(c)) },
-      c.dia_edicao && { ...base, _tipo: "editar", data: c.dia_edicao, rotulo: "Editar: ", chave: `cal:editar:${c.id}`, status: comTique(`cal:editar:${c.id}`, editou(c)) },
-      c.prazo && { ...base, _tipo: "prazo", data: c.prazo, rotulo: "Prazo: ", chave: `cal:prazo:${c.id}`, status: comTique(`cal:prazo:${c.id}`, concluida(c) || DEPOIS_DA_EDICAO.includes(c.status)) }
+      um("gravar", c.dia_gravacao, "Gravar: ", gravou(c)),
+      um("editar", c.dia_edicao, "Editar: ", editou(c)),
+      um("postar", c.dia_postagem, "Postar: ", postou(c)),
+      um("prazo", c.prazo, "Prazo: ", concluida(c) || DEPOIS_DA_EDICAO.includes(c.status)),
+      c.nota_fiscal === "Não é necessário" ? null : um("nf", c.dia_nf, "Emitir NF: ", c.nota_fiscal === "Emitida"),
+      um("pagamento", c.previsao_pagamento, "Receber: ", c.pagamento === "Pago" || concluida(c))
     ].filter(Boolean);
   }
+
 
   /* As mesmas regras ficam disponíveis para o Dashboard (Meu Dia) */
   P.agenda = {
@@ -81,7 +96,7 @@
     const feito = x.status === "feito";
     const rotulo = rotuloDe(x);
     const tique = x._camp ? x.chave : `c${x.id}`;
-    return `<div role="button" tabindex="0" draggable="true" class="cal-item t-${x._tipo}${feito ? " feito" : ""}" data-item="${x._camp ? "p" : "c"}${x.id}" data-mover="${x._camp ? "p" : "c"}:${x._tipo}:${x.id}" title="${P.esc(rotulo + (x.marca && x.marca !== x.titulo ? " · " + x.marca : "") + (x._camp ? " (da campanha)" : ""))}">
+    return `<div role="button" tabindex="0" draggable="true" class="cal-item t-${x._tipo}${feito ? " feito" : ""}${x._camp && feito ? " registro" : ""}" data-item="${x._camp ? "p" : "c"}${x.id}" data-mover="${x._camp ? "p" : "c"}:${x._tipo}:${x.id}" title="${P.esc(rotulo + (x.marca && x.marca !== x.titulo ? " · " + x.marca : "") + (x._camp ? " (da campanha)" : ""))}">
       <span class="cal-check${feito ? " marcado" : ""}" data-tick="${P.esc(tique)}" data-feito="${feito ? "1" : "0"}" role="checkbox" aria-checked="${feito}" aria-label="${feito ? "Desmarcar" : "Marcar como feito"}" title="${feito ? "Feito. Clique para desmarcar" : "Marcar como feito"}">${feito ? P.ic("check", "ic-p") : ""}</span>
       <span class="cal-rotulo">${P.esc(rotulo)}</span></div>`;
   }
@@ -130,7 +145,7 @@
 
   function desenhar() {
     P.$("#mesAtual", el).textContent = `${MESES[mes]} ${ano}`;
-    P.$("#chipsTipo", el).innerHTML = [["todos", "Todos"], ...TIPOS, ["prazo", "Prazos"]].map(([v, t]) =>
+    P.$("#chipsTipo", el).innerHTML = [["todos", "Todos"], ...TIPOS, ["prazo", "Prazos"], ["nf", "NF"], ["pagamento", "Pagamentos"]].map(([v, t]) =>
       `<button type="button" class="chip" data-tipo="${v}" aria-pressed="${filtro === v}">${t}</button>`).join("");
     P.$("#gradeCal", el).innerHTML = grade();
     P.$("#atrasos", el).innerHTML = atrasados();
@@ -188,7 +203,7 @@
   async function carregar() {
     const [lidos, camps, marcados] = await Promise.all([
       P.ler("calendario", (q) => q.select("*").order("data", { ascending: true })),
-      P.ler("campanhas", (q) => q.select("id,campanha,cliente,prazo,status,ativa,etapa,dia_gravacao,dia_edicao")),
+      P.ler("campanhas", (q) => q.select("*")),
       P.ler("marcados", (q) => q.select("chave,marcado").like("chave", "cal:%"))
     ]);
     itens = lidos || [];
@@ -196,7 +211,7 @@
     ticks = {};
     (marcados || []).forEach((m) => { if (String(m.chave).startsWith("cal:")) ticks[m.chave] = m.marcado !== false; });
     /* Campanhas arquivadas (marcas que não responderam) não aparecem no calendário */
-    prazos = (camps || []).filter((c) => (c.prazo || c.dia_gravacao || c.dia_edicao) && c.etapa !== "Arquivado" && c.etapa !== "Organização");
+    prazos = (camps || []).filter((c) => Object.values(CAMPO_DATA).some((k) => c[k]) && c.etapa !== "Arquivado" && c.etapa !== "Organização");
     P.conferirCampos("calendario", itens, CAMPOS);
   }
 
@@ -281,12 +296,12 @@
           if (!item || String(item.data).slice(0, 10) === novaData) return;
           if (await P.gravar("calendario", { data: novaData }, id)) { item.data = novaData; P.toast(`${item.titulo || "Item"} foi para ${P.dataBR(novaData)}`); desenhar(); }
         } else {
-          const campo = { gravar: "dia_gravacao", editar: "dia_edicao", prazo: "prazo" }[tipo];
+          const campo = CAMPO_DATA[tipo];
           const c = prazos.find((x) => x.id === id);
           if (!campo || !c || String(c[campo] || "").slice(0, 10) === novaData) return;
           if (await P.gravar("campanhas", { [campo]: novaData }, id)) {
             c[campo] = novaData;
-            P.toast(`${tipo === "prazo" ? "Prazo" : tipo === "gravar" ? "Gravação" : "Edição"} da ${c.campanha} foi para ${P.dataBR(novaData)}`);
+            P.toast(`${nomeTipo(tipo)} · ${c.campanha} foi para ${P.dataBR(novaData)}`);
             desenhar();
           }
         }

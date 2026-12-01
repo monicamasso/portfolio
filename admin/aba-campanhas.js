@@ -106,6 +106,8 @@
       /* "Já gravado" / "Já editado" (ticado aqui ou no Calendário) aparece no lugar da data */
       feitoTique("gravar", x.id) ? `<span class="card-data card-feito">${P.ic("check", "ic-p")}gravado</span>` : x.dia_gravacao ? `<span class="card-data">${P.ic("video", "ic-p")}gravar ${P.dataBR(x.dia_gravacao)}</span>` : "",
       feitoTique("editar", x.id) ? `<span class="card-data card-feito">${P.ic("check", "ic-p")}editado</span>` : x.dia_edicao ? `<span class="card-data">${P.ic("editar", "ic-p")}editar ${P.dataBR(x.dia_edicao)}</span>` : "",
+      feitoTique("postar", x.id) ? `<span class="card-data card-feito">${P.ic("check", "ic-p")}postado${x.dia_postagem ? " " + P.dataBR(x.dia_postagem) : ""}</span>` : x.dia_postagem ? `<span class="card-data">${P.ic("calendario", "ic-p")}postar ${P.dataBR(x.dia_postagem)}</span>` : "",
+      x.dia_nf && x.nota_fiscal !== "Emitida" ? `<span class="card-data">${P.ic("calendario", "ic-p")}emitir NF ${P.dataBR(x.dia_nf)}</span>` : "",
       x.prazo ? `<span class="card-data">${P.ic("calendario", "ic-p")}entrega ${P.dataBR(x.prazo)}</span>` : "",
       x.previsao_pagamento ? `<span class="card-data">${P.ic("maleta", "ic-p")}pagamento ${P.dataBR(x.previsao_pagamento)}</span>` : ""
     ].join("");
@@ -199,7 +201,7 @@
     const valoresFin = { _parcela: base.parcela || "", _prazo_dias: base.prazo_dias || "", _prazo_apos: base.prazo_apos || "", _prazo_base: base.prazo_base || "", _prazo_fim_mes: !!base.prazo_fim_mes, _prazo_obs: base.prazo_obs || "" };
     P.formulario({
       titulo: x ? "Editar campanha" : "Adicionar campanha",
-      valores: x ? { ...x, ...valoresFin, etapa: etapaDe(x), _gravado: feitoTique("gravar", x.id), _editado: feitoTique("editar", x.id), _instagram: (marca && marca.instagram) || "", _email: (marca && marca.email) || "", telefone: x.telefone || (marca && marca.telefone) || "" } : { etapa: etapaInicial || ETAPAS[0][0], status: "Aguardando Produtos", qtd: 1, pagamento: "Nada pago", favorita: false },
+      valores: x ? { ...x, ...valoresFin, etapa: etapaDe(x), _gravado: feitoTique("gravar", x.id), _editado: feitoTique("editar", x.id), _postado: feitoTique("postar", x.id), _nf_emitida: x.nota_fiscal === "Emitida", _instagram: (marca && marca.instagram) || "", _email: (marca && marca.email) || "", telefone: x.telefone || (marca && marca.telefone) || "" } : { etapa: etapaInicial || ETAPAS[0][0], status: "Aguardando Produtos", qtd: 1, pagamento: "Nada pago", favorita: false },
       campos: [
         { tipo: "secao", r: "Marca" },
         { n: "campanha", r: "Campanha / marca", obrig: true },
@@ -222,12 +224,17 @@
         { n: "nota_fiscal", r: "Nota fiscal", tipo: "pilulas", meia: true, opcoes: op(NOTAS) },
         { n: "contrato", r: "Contrato", tipo: "pilulas", meia: true, opcoes: op(CONTRATOS) },
         ...camposCondicao(F, fin),
-        { n: "previsao_pagamento", r: "Previsão de pagamento (Receber até)", tipo: "data", meia: true, ajuda: F ? "Calculada sozinha quando tem prazo e data de início" : "" },
-        { tipo: "secao", r: "Datas (aparecem sozinhas no Calendário)" },
-        { n: "dia_gravacao", r: "Dia de gravação", tipo: "data", meia: true },
-        { n: "dia_edicao", r: "Dia de edição", tipo: "data", meia: true },
+        /* Datas por Status: estes campos sobem para logo abaixo do Status (ver datasPorStatus) */
+        { n: "dia_gravacao", r: "Dia da gravação", tipo: "data", meia: true },
         { n: "_gravado", r: "Já gravado", tipo: "caixinha" },
+        { n: "dia_edicao", r: "Dia da edição", tipo: "data", meia: true },
         { n: "_editado", r: "Já editado", tipo: "caixinha" },
+        { n: "dia_postagem", r: "Dia da postagem", tipo: "data", meia: true },
+        { n: "_postado", r: "Já foi postado", tipo: "caixinha" },
+        { n: "dia_nf", r: "Dia para emitir a NF", tipo: "data", meia: true },
+        { n: "_nf_emitida", r: "NF já emitida", tipo: "caixinha" },
+        { n: "previsao_pagamento", r: "Pagamento previsto (Receber até)", tipo: "data", meia: true, ajuda: F ? "Calculada sozinha quando tem prazo e data de início" : "" },
+        { tipo: "secao", r: "Entrega" },
         { n: "prazo", r: "Prazo de entrega", tipo: "data", meia: true },
         { tipo: "secao", r: "Anotações" },
         { n: "obs", r: "Briefing, roteiro e links", tipo: "area", ajuda: x && x.notion_url ? `Veio do Notion: <a href="${P.esc(x.notion_url)}" target="_blank" rel="noopener">abrir o card original</a>` : "" },
@@ -235,8 +242,16 @@
       ],
       salvar: async (dados) => {
         /* "Já gravado" e "Já editado" não vão na tabela campanhas: viram tiques (os mesmos do Calendário) */
-        const gravado = dados._gravado, editado = dados._editado;
-        delete dados._gravado; delete dados._editado;
+        const gravado = dados._gravado, editado = dados._editado, postado = dados._postado;
+        const nfEmitida = !!dados._nf_emitida, nfAntes = !!(x && x.nota_fiscal === "Emitida");
+        delete dados._gravado; delete dados._editado; delete dados._postado; delete dados._nf_emitida;
+        /* "NF já emitida" só mexe na Nota fiscal quando você mudou a caixinha */
+        if (nfEmitida !== nfAntes) dados.nota_fiscal = nfEmitida ? "Emitida" : "Emitir";
+        /* banco ainda sem as colunas novas: não quebra o salvar, só avisa */
+        if (!temColunasNovas()) {
+          if (dados.dia_postagem || dados.dia_nf) P.toast("A data de postagem/NF ainda não pode ser salva: rode o banco.sql no Supabase", true);
+          delete dados.dia_postagem; delete dados.dia_nf;
+        }
         const contatoMarca = { instagram: dados._instagram, email: dados._email };
         delete dados._instagram; delete dados._email;
         /* a condição de pagamento vai para o Financeiro (não fica na tabela campanhas) */
@@ -263,6 +278,7 @@
           P.toast(x ? "Campanha atualizada" : "Campanha adicionada");
           await salvarTique("gravar", id, !!gravado);
           await salvarTique("editar", id, !!editado);
+          await salvarTique("postar", id, !!postado);
           /* a marca desta campanha entra (ou se atualiza) na aba Marcas */
           if (P.marcasSync) await P.marcasSync.daCampanha({ ...(x || {}), ...dados, id }, contatoMarca);
           /* cachê ou previsão de pagamento preenchidos: aparece sozinha no Financeiro */
@@ -273,9 +289,55 @@
       },
       apagar: x ? async () => { const ok = await P.apagar("campanhas", x.id, `Apagar a campanha ${x.campanha || ""}?`); if (ok) { await carregar(); desenhar(); } return ok; } : null
     });
+    datasPorStatus();
     /* anotações grandes ficam com mais espaço */
     const area = document.querySelector('#formJanela textarea[name="obs"]');
     if (area) { area.style.minHeight = "160px"; area.closest(".janela").classList.add("larga"); }
+  }
+
+  /* ---------- Datas conforme o Status ----------
+     Ao escolher o Status, a data daquele momento aparece logo abaixo dele. As outras ficam
+     guardadas (e continuam no Calendário); um resumo mostra o que já foi registrado. */
+  const DATAS_STATUS = [
+    { quando: /gravar/, campo: "dia_gravacao", feito: "_gravado", nome: "gravação" },
+    { quando: /^(editar|enviar para edicao|aguardando edicao)$/, campo: "dia_edicao", feito: "_editado", nome: "edição" },
+    { quando: /^postar$/, campo: "dia_postagem", feito: "_postado", nome: "postagem" },
+    { quando: /emitir nf/, campo: "dia_nf", feito: "_nf_emitida", nome: "NF" },
+    { quando: /aguardando pagamento/, campo: "previsao_pagamento", feito: null, nome: "pagamento previsto" }
+  ];
+  const temColunasNovas = () => !camps.length || "dia_postagem" in camps[0];
+
+  function datasPorStatus() {
+    const janela = document.querySelector("#formJanela");
+    const status = janela && janela.elements.status;
+    if (!status) return;
+    const bloco = document.createElement("div");
+    bloco.className = "datas-status";
+    status.closest(".campo").after(bloco);
+    const grupos = DATAS_STATUS.map((d) => {
+      const g = document.createElement("div");
+      g.className = "datas-grupo";
+      g.appendChild(janela.elements[d.campo].closest(".campo"));
+      if (d.feito) g.appendChild(janela.elements[d.feito].closest("label"));
+      bloco.appendChild(g);
+      return g;
+    });
+    const resumo = document.createElement("p");
+    resumo.className = "datas-resumo";
+    bloco.appendChild(resumo);
+    const mostrar = () => {
+      const atual = P.normal(status.value);
+      let algum = false;
+      DATAS_STATUS.forEach((d, i) => { const vale = d.quando.test(atual); grupos[i].hidden = !vale; algum = algum || vale; });
+      const outras = DATAS_STATUS.filter((d, i) => grupos[i].hidden && janela.elements[d.campo].value)
+        .map((d) => `${d.nome} ${P.dataBR(janela.elements[d.campo].value)}`);
+      resumo.textContent = outras.length ? `Já registrado: ${outras.join(" · ")}` : "";
+      resumo.hidden = !outras.length;
+      bloco.hidden = !algum && !outras.length;
+    };
+    janela.closest(".janela").addEventListener("click", (e) => { if (e.target.closest("[data-valor]") || e.target.closest(".escolha-op")) setTimeout(mostrar, 0); });
+    janela.addEventListener("click", () => setTimeout(mostrar, 0));
+    mostrar();
   }
 
   /* ---------- Ordem dos cards dentro de cada coluna ----------

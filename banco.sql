@@ -128,6 +128,9 @@ alter table public.campanhas add column if not exists notion_url text not null d
 -- Dias de gravação e de edição: quando preenchidos, a campanha aparece sozinha no Calendário
 alter table public.campanhas add column if not exists dia_gravacao date;
 alter table public.campanhas add column if not exists dia_edicao date;
+-- Dia da postagem e dia de emitir a nota fiscal (aparecem sozinhos no Calendário)
+alter table public.campanhas add column if not exists dia_postagem date;
+alter table public.campanhas add column if not exists dia_nf date;
 
 alter table public.campanhas drop constraint if exists campanhas_tipo_check;
 alter table public.campanhas drop constraint if exists campanhas_status_check;

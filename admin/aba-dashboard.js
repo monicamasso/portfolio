@@ -6,7 +6,7 @@
    ===================================================================== */
 (() => {
   const SUBS = [["dia", "Meu Dia"]];
-  const NOME_TIPO = { gravar: "Gravar", editar: "Editar", postar: "Postar", prazo: "Prazo" };
+  const NOME_TIPO = { gravar: "Gravar", editar: "Editar", postar: "Postar", prazo: "Prazo", nf: "NF", pagamento: "Pagamento" };
   let sub = "dia", el = null;
   let agenda = [], camps = [], fin = [], ticks = {};
 
@@ -40,7 +40,7 @@
   function meuDia() {
     const h = hoje(), todos = compromissos();
     const deHoje = todos.filter((x) => x.dia === h);
-    const atrasados = todos.filter((x) => x.dia && x.dia < h && x.status !== "feito" && x._tipo !== "prazo").sort((a, b) => a.dia.localeCompare(b.dia));
+    const atrasados = todos.filter((x) => x.dia && x.dia < h && x.status !== "feito" && !["prazo", "nf", "pagamento"].includes(x._tipo)).sort((a, b) => a.dia.localeCompare(b.dia));
     const em3 = P.somarDias(h, 3);
     const proximos = todos.filter((x) => x.dia > h && x.dia <= em3 && x.status !== "feito").sort((a, b) => a.dia.localeCompare(b.dia));
 
