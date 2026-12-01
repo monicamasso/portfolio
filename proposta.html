@@ -862,7 +862,8 @@
   .equip-lista li{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:#fff;font-size:.88rem;font-weight:500;box-shadow:0 10px 18px -14px rgba(0,0,0,.45)}
   .equip-lista .spark{color:var(--pink);width:.9em;height:.9em}
   .cenarios-intro{margin:-6px 0 26px;color:var(--gray)}
-  .cenarios{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:30px 22px}
+  .cenarios{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 20px}
+  @media (max-width:760px){.cenarios{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}}
   .cenario{margin:0}
   .cenario img,.cenario-vazio{display:grid;width:100%;aspect-ratio:4/5;border-radius:18px;object-fit:cover}
   .cenario-vazio{place-items:center;align-content:center;gap:12px;background:repeating-linear-gradient(135deg,rgba(255,255,255,.35) 0 12px,transparent 12px 24px),linear-gradient(160deg,#dcdcdc,#bdbdbd);border:2px dashed rgba(0,0,0,.2)}
