@@ -279,6 +279,7 @@
           await salvarTique("gravar", id, !!gravado);
           await salvarTique("editar", id, !!editado);
           await salvarTique("postar", id, !!postado);
+          await salvarPostagens(dados.campanha);
           /* a marca desta campanha entra (ou se atualiza) na aba Marcas */
           if (P.marcasSync) await P.marcasSync.daCampanha({ ...(x || {}), ...dados, id }, contatoMarca);
           /* cachê ou previsão de pagamento preenchidos: aparece sozinha no Financeiro */
@@ -290,6 +291,8 @@
       apagar: x ? async () => { const ok = await P.apagar("campanhas", x.id, `Apagar a campanha ${x.campanha || ""}?`); if (ok) { await carregar(); desenhar(); } return ok; } : null
     });
     datasPorStatus();
+    await outrasPostagens(x);
+    contarDiasUteis();
     /* anotações grandes ficam com mais espaço */
     const area = document.querySelector('#formJanela textarea[name="obs"]');
     if (area) { area.style.minHeight = "160px"; area.closest(".janela").classList.add("larga"); }
@@ -338,6 +341,86 @@
     janela.closest(".janela").addEventListener("click", (e) => { if (e.target.closest("[data-valor]") || e.target.closest(".escolha-op")) setTimeout(mostrar, 0); });
     janela.addEventListener("click", () => setTimeout(mostrar, 0));
     mostrar();
+  }
+
+  /* ---------- Várias postagens ----------
+     A ficha guarda a data principal; as outras viram cartões "Postar" no Calendário
+     (mesma marca da campanha), e aparecem aqui para ticar, mudar ou apagar. */
+  let postagens = [], postagensApagadas = [];
+  const marcaDaCampanha = (nomeCamp) => String(nomeCamp || "").trim();
+
+  async function outrasPostagens(x) {
+    postagens = []; postagensApagadas = [];
+    const janela = document.querySelector("#formJanela");
+    const campo = janela && janela.elements.dia_postagem;
+    if (!campo) return;
+    if (x && marcaDaCampanha(x.campanha)) {
+      const lidas = await P.ler("calendario", (q) => q.select("*").eq("tipo", "postar").eq("marca", marcaDaCampanha(x.campanha)));
+      postagens = (lidas || []).sort((a, b) => String(a.data).localeCompare(String(b.data)))
+        .map((i) => ({ id: i.id, data: String(i.data).slice(0, 10), titulo: i.titulo || "", feito: i.status === "feito" }));
+    }
+    const caixa = document.createElement("div");
+    caixa.className = "postagens";
+    campo.closest(".datas-grupo").appendChild(caixa);
+    const desenharPostagens = () => {
+      caixa.innerHTML = postagens.map((p, i) => `<div class="postagem" data-i="${i}">
+          <input type="date" value="${P.esc(p.data)}" data-p="data" aria-label="Data da postagem ${i + 2}">
+          <input type="text" value="${P.esc(p.titulo)}" data-p="titulo" placeholder="ex.: vídeo ${i + 2}" aria-label="Detalhe da postagem ${i + 2}">
+          <label class="campo-check"><input type="checkbox" data-p="feito"${p.feito ? " checked" : ""}> Postado</label>
+          <button type="button" class="bt bt-icone" data-tirar aria-label="Apagar esta postagem">×</button>
+        </div>`).join("") + `<button type="button" class="bt" data-mais-postagem>${P.ic("mais", "ic-p")}Outra postagem</button>`;
+    };
+    caixa.addEventListener("input", (e) => {
+      const linha = e.target.closest(".postagem"), k = e.target.dataset.p;
+      if (linha && k) postagens[Number(linha.dataset.i)][k] = k === "feito" ? e.target.checked : e.target.value;
+    });
+    caixa.addEventListener("click", (e) => {
+      if (e.target.closest("[data-mais-postagem]")) { postagens.push({ id: null, data: P.hoje(), titulo: `vídeo ${postagens.length + 2}`, feito: false }); return desenharPostagens(); }
+      if (e.target.closest("[data-tirar]")) {
+        const [fora] = postagens.splice(Number(e.target.closest(".postagem").dataset.i), 1);
+        if (fora.id) postagensApagadas.push(fora.id);
+        desenharPostagens();
+      }
+    });
+    desenharPostagens();
+  }
+
+  async function salvarPostagens(nomeCamp) {
+    const marca = marcaDaCampanha(nomeCamp);
+    for (const id of postagensApagadas) {
+      const { error } = await banco.from("calendario").delete().eq("id", id);
+      if (error) P.toast(P.erroAmigavel(error, "calendario"), true);
+    }
+    for (const p of postagens) {
+      if (!p.data) continue;
+      await P.gravar("calendario", { marca, tipo: "postar", titulo: String(p.titulo || "").trim(), data: p.data, status: p.feito ? "feito" : "a fazer" }, p.id);
+    }
+    postagens = []; postagensApagadas = [];
+  }
+
+  /* ---------- Pagamento em dias úteis ----------
+     Conta N dias úteis (sem sábado e domingo; feriados não entram na conta) e preenche a data. */
+  const somarUteis = (iso, n) => {
+    let d = iso, resta = n;
+    while (resta > 0) { d = P.somarDias(d, 1); const s = P.paraData(d).getDay(); if (s !== 0 && s !== 6) resta--; }
+    return d;
+  };
+  function contarDiasUteis() {
+    const janela = document.querySelector("#formJanela");
+    const campo = janela && janela.elements.previsao_pagamento;
+    if (!campo) return;
+    const caixa = document.createElement("div");
+    caixa.className = "uteis";
+    caixa.innerHTML = `<span>Contar</span><input type="number" min="1" step="1" value="5" aria-label="Quantidade de dias úteis"><span>dias úteis a partir de hoje</span><button type="button" class="bt">Calcular</button>`;
+    campo.closest(".datas-grupo").appendChild(caixa);
+    caixa.querySelector("button").addEventListener("click", () => {
+      const n = Math.max(0, Math.round(P.num(caixa.querySelector("input").value)));
+      if (!n) return;
+      campo.value = somarUteis(P.hoje(), n);
+      /* sem "Prazo em dias", para o cálculo automático (dias corridos) não trocar a data */
+      if (janela.elements._prazo_dias) janela.elements._prazo_dias.value = "";
+      P.toast(`${n} dias úteis: ${P.dataBR(campo.value)}`);
+    });
   }
 
   /* ---------- Ordem dos cards dentro de cada coluna ----------

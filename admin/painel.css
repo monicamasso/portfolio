@@ -536,3 +536,12 @@ input,select,textarea,button{font-weight:inherit}
 
 /* Cartões das campanhas já feitos viram registro do dia: legíveis, sem risco */
 .cal-item.feito.registro,.cal-item.feito.registro .cal-rotulo{text-decoration:none;opacity:1}
+
+/* Outras postagens e contagem de dias úteis, na ficha da campanha */
+.datas-grupo .postagens,.datas-grupo .uteis{grid-column:1/-1}
+.postagens{display:grid;gap:8px;justify-items:start}
+.postagem{display:grid;grid-template-columns:150px minmax(0,1fr) auto auto;gap:8px;align-items:center;width:100%}
+.postagem input[type=date],.postagem input[type=text],.uteis input{border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit;background:#fff;min-width:0}
+.uteis{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px}
+.uteis input{width:64px}
+@media (max-width:560px){.postagem{grid-template-columns:1fr 1fr}}
