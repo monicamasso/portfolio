@@ -328,11 +328,42 @@
     const resumo = document.createElement("p");
     resumo.className = "datas-resumo";
     bloco.appendChild(resumo);
+    /* Seção Entrega em cartões: Prazo de entrega e, quando o conteúdo é Reels ou TikTok,
+       Dia da postagem (que então sai de baixo do Status e fica sempre à mostra aqui) */
+    const iPost = DATAS_STATUS.findIndex((d) => d.campo === "dia_postagem");
+    const grupoPost = grupos[iPost];
+    const campoPrazo = janela.elements.prazo && janela.elements.prazo.closest(".campo");
+    let cartaoPost = null;
+    if (campoPrazo) {
+      const cartoes = document.createElement("div");
+      cartoes.className = "entrega-cartoes";
+      campoPrazo.before(cartoes);
+      const cartaoPrazo = document.createElement("div");
+      cartaoPrazo.className = "entrega-cartao";
+      cartaoPrazo.innerHTML = `<div class="entrega-titulo">${P.ic("calendario", "ic-p")}Prazo de entrega</div>`;
+      cartaoPrazo.appendChild(campoPrazo);
+      cartaoPost = document.createElement("div");
+      cartaoPost.className = "entrega-cartao";
+      cartaoPost.innerHTML = `<div class="entrega-titulo">${P.ic("calendario", "ic-p")}Dia da postagem</div>`;
+      cartoes.append(cartaoPrazo, cartaoPost);
+    }
+    const tipoCampo = janela.elements.tipo;
+    const arrumarEntrega = () => {
+      if (!cartaoPost) return;
+      const postavel = /reels|tiktok/.test(P.normal(tipoCampo ? tipoCampo.value : ""));
+      if (postavel && !grupoPost.dataset.entrega) { grupoPost.dataset.entrega = "1"; cartaoPost.appendChild(grupoPost); }
+      if (!postavel && grupoPost.dataset.entrega) { delete grupoPost.dataset.entrega; (grupos[iPost + 1] || resumo).before(grupoPost); }
+      cartaoPost.hidden = !postavel;
+    };
     const mostrar = () => {
+      arrumarEntrega();
       const atual = P.normal(status.value);
       let algum = false;
-      DATAS_STATUS.forEach((d, i) => { const vale = d.quando.test(atual); grupos[i].hidden = !vale; algum = algum || vale; });
-      const outras = DATAS_STATUS.filter((d, i) => grupos[i].hidden && janela.elements[d.campo].value)
+      DATAS_STATUS.forEach((d, i) => {
+        if (grupos[i].dataset.entrega) { grupos[i].hidden = false; return; }
+        const vale = d.quando.test(atual); grupos[i].hidden = !vale; algum = algum || vale;
+      });
+      const outras = DATAS_STATUS.filter((d, i) => !grupos[i].dataset.entrega && grupos[i].hidden && janela.elements[d.campo].value)
         .map((d) => `${d.nome} ${P.dataBR(janela.elements[d.campo].value)}`);
       resumo.textContent = outras.length ? `Já registrado: ${outras.join(" · ")}` : "";
       resumo.hidden = !outras.length;
