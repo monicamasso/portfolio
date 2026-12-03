@@ -531,10 +531,40 @@
         x.pagamento, P.dataBR(x.prazo), P.dataBR(x.previsao_pagamento), x.nota_fiscal, x.contrato, x.plataforma, x.telefone, x.favorita ? "Sim" : "Não"]));
   }
 
+  /* O Pagamento da campanha segue o Financeiro: todas as parcelas recebidas = Pago,
+     parte recebida = 50% pago. Vale para os recebimentos ligados à campanha e, quando
+     não tem nenhum ligado, para os que têm o mesmo nome da campanha.
+     Se estava diferente no banco, já corrige lá também. */
+  async function pagamentoDoFinanceiro() {
+    let fin;
+    try {
+      const { data, error } = await banco.from("financeiro").select("id,campanha_id,marca,status");
+      if (error) throw error;
+      fin = data || [];
+    } catch (e) { return; } /* sem o Financeiro: fica como está */
+    const porId = {}, porNome = {};
+    fin.forEach((f) => {
+      if (f.campanha_id) (porId[f.campanha_id] = porId[f.campanha_id] || []).push(f);
+      else { const n = P.normal(f.marca); if (n) (porNome[n] = porNome[n] || []).push(f); }
+    });
+    for (const c of camps) {
+      const linhas = porId[c.id] || porNome[P.normal(c.campanha)] || [];
+      if (!linhas.length) continue;
+      const recebidas = linhas.filter((f) => f.status === "Recebido").length;
+      const certo = recebidas === linhas.length ? "Pago" : recebidas > 0 ? "50% pago" : "Nada pago";
+      if (c.pagamento === certo) continue;
+      /* "Nada pago" só corrige quando há recebimento ligado de verdade (para não apagar um Pago escrito à mão) */
+      if (certo === "Nada pago" && !porId[c.id]) continue;
+      c.pagamento = certo;
+      P.gravar("campanhas", { pagamento: certo }, c.id);
+    }
+  }
+
   async function carregar() {
     const lidas = await P.ler("campanhas", (q) => q.select("*"));
     camps = lidas || [];
     P.conferirCampos("campanhas", camps, CAMPOS);
+    await pagamentoDoFinanceiro();
     if (camps.length && !("etapa" in camps[0])) {
       P.avisar("campanhas-notion", "As campanhas ainda estão no formato antigo. Rode o banco.sql de novo no Supabase para ganhar as etapas e os campos do Notion.");
     }
