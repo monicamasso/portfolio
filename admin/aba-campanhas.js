@@ -72,7 +72,7 @@
   /* Conteúdo já entregue: do status "Enviar para Aprovação" em diante (na ordem dos seus status) */
   const entregue = (x) => { const i = STATUS.findIndex((s) => s[0] === x.status), corte = STATUS.findIndex((s) => s[0] === "Enviar para Aprovação"); return i >= 0 && corte >= 0 && i >= corte; };
   function etiquetaPrazo(x) {
-    if (!x.prazo || finalizada(x) || arquivada(x) || entregue(x) || x.status === "Concluído") return "";
+    if (!x.prazo || finalizada(x) || arquivada(x) || entregue(x) || feitoTique("prazo", x.id) || x.status === "Concluído") return "";
     const d = P.diasAte(x.prazo);
     if (d < 0) return `<span class="pilula p-vermelho">atrasada ${P.plural(-d, "dia", "dias")}</span>`;
     if (d === 0) return '<span class="pilula p-amarelo">vence hoje</span>';
@@ -108,7 +108,7 @@
       feitoTique("editar", x.id) ? `<span class="card-data card-feito">${P.ic("check", "ic-p")}editado</span>` : x.dia_edicao ? `<span class="card-data">${P.ic("editar", "ic-p")}editar ${P.dataBR(x.dia_edicao)}</span>` : "",
       feitoTique("postar", x.id) ? `<span class="card-data card-feito">${P.ic("check", "ic-p")}postado${x.dia_postagem ? " " + P.dataBR(x.dia_postagem) : ""}</span>` : x.dia_postagem ? `<span class="card-data">${P.ic("calendario", "ic-p")}postar ${P.dataBR(x.dia_postagem)}</span>` : "",
       x.dia_nf && x.nota_fiscal !== "Emitida" ? `<span class="card-data">${P.ic("calendario", "ic-p")}emitir NF ${P.dataBR(x.dia_nf)}</span>` : "",
-      x.prazo ? `<span class="card-data">${P.ic("calendario", "ic-p")}entrega ${P.dataBR(x.prazo)}</span>` : "",
+      feitoTique("prazo", x.id) ? `<span class="card-data card-feito">${P.ic("check", "ic-p")}entregue</span>` : x.prazo ? `<span class="card-data">${P.ic("calendario", "ic-p")}entrega ${P.dataBR(x.prazo)}</span>` : "",
       x.previsao_pagamento ? `<span class="card-data">${P.ic("maleta", "ic-p")}pagamento ${P.dataBR(x.previsao_pagamento)}</span>` : ""
     ].join("");
     return `<div class="card-camp${x.favorita ? " favorita" : ""}" draggable="true" data-id="${x.id}" tabindex="0">
@@ -201,7 +201,7 @@
     const valoresFin = { _parcela: base.parcela || "", _prazo_dias: base.prazo_dias || "", _prazo_apos: base.prazo_apos || "", _prazo_base: base.prazo_base || "", _prazo_fim_mes: !!base.prazo_fim_mes, _prazo_obs: base.prazo_obs || "" };
     P.formulario({
       titulo: x ? "Editar campanha" : "Adicionar campanha",
-      valores: x ? { ...x, ...valoresFin, etapa: etapaDe(x), _gravado: feitoTique("gravar", x.id), _editado: feitoTique("editar", x.id), _postado: feitoTique("postar", x.id), _nf_emitida: x.nota_fiscal === "Emitida", _instagram: (marca && marca.instagram) || "", _email: (marca && marca.email) || "", telefone: x.telefone || (marca && marca.telefone) || "" } : { etapa: etapaInicial || ETAPAS[0][0], status: "Aguardando Produtos", qtd: 1, pagamento: "Nada pago", favorita: false },
+      valores: x ? { ...x, ...valoresFin, etapa: etapaDe(x), _gravado: feitoTique("gravar", x.id), _editado: feitoTique("editar", x.id), _postado: feitoTique("postar", x.id), _entregue: feitoTique("prazo", x.id), _nf_emitida: x.nota_fiscal === "Emitida", _instagram: (marca && marca.instagram) || "", _email: (marca && marca.email) || "", telefone: x.telefone || (marca && marca.telefone) || "" } : { etapa: etapaInicial || ETAPAS[0][0], status: "Aguardando Produtos", qtd: 1, pagamento: "Nada pago", favorita: false },
       campos: [
         { tipo: "secao", r: "Marca" },
         { n: "campanha", r: "Campanha / marca", obrig: true },
@@ -236,13 +236,15 @@
         { n: "previsao_pagamento", r: "Pagamento previsto (Receber até)", tipo: "data", meia: true, ajuda: F ? "Calculada sozinha quando tem prazo e data de início" : "" },
         { tipo: "secao", r: "Entrega" },
         { n: "prazo", r: "Prazo de entrega", tipo: "data", meia: true },
+        { n: "_entregue", r: "Entregue", tipo: "caixinha" },
         { tipo: "secao", r: "Anotações" },
         { n: "obs", r: "Briefing, roteiro e links", tipo: "area", ajuda: x && x.notion_url ? `Veio do Notion: <a href="${P.esc(x.notion_url)}" target="_blank" rel="noopener">abrir o card original</a>` : "" },
         { n: "favorita", r: "Destacar com estrela", tipo: "caixinha" }
       ],
       salvar: async (dados) => {
         /* "Já gravado" e "Já editado" não vão na tabela campanhas: viram tiques (os mesmos do Calendário) */
-        const gravado = dados._gravado, editado = dados._editado, postado = dados._postado;
+        const gravado = dados._gravado, editado = dados._editado, postado = dados._postado, entregou = dados._entregue;
+        delete dados._entregue;
         const nfEmitida = !!dados._nf_emitida, nfAntes = !!(x && x.nota_fiscal === "Emitida");
         delete dados._gravado; delete dados._editado; delete dados._postado; delete dados._nf_emitida;
         /* "NF já emitida" só mexe na Nota fiscal quando você mudou a caixinha */
@@ -279,6 +281,7 @@
           await salvarTique("gravar", id, !!gravado);
           await salvarTique("editar", id, !!editado);
           await salvarTique("postar", id, !!postado);
+          await salvarTique("prazo", id, !!entregou);
           await salvarPostagens(dados.campanha);
           /* a marca desta campanha entra (ou se atualiza) na aba Marcas */
           if (P.marcasSync) await P.marcasSync.daCampanha({ ...(x || {}), ...dados, id }, contatoMarca);
@@ -342,6 +345,7 @@
       cartaoPrazo.className = "entrega-cartao";
       cartaoPrazo.innerHTML = `<div class="entrega-titulo">${P.ic("calendario", "ic-p")}Prazo de entrega</div>`;
       cartaoPrazo.appendChild(campoPrazo);
+      if (janela.elements._entregue) cartaoPrazo.appendChild(janela.elements._entregue.closest("label"));
       cartaoPost = document.createElement("div");
       cartaoPost.className = "entrega-cartao";
       cartaoPost.innerHTML = `<div class="entrega-titulo">${P.ic("calendario", "ic-p")}Dia da postagem</div>`;
