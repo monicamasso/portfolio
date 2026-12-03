@@ -98,8 +98,17 @@
       <div class="numero"><span>Campanhas</span><strong>${reais.length}</strong>${nArquivadas ? `<small>+${P.plural(nArquivadas, "arquivada", "arquivadas")} (fora das contas)</small>` : ""}</div>
       <div class="numero"><span>Ativas</span><strong>${ativas}</strong></div>
       <div class="numero"><span>Valor total (cachês)</span><strong>${P.moeda(total)}</strong><small>ticket médio por vídeo ${P.moeda(P.divide(total, videos))}</small></div>
-      <div class="numero"><span>A receber</span><strong>${P.moeda(receber)}</strong><small>já recebido ${P.moeda(recebido)}</small></div>
+      ${finLinhas ? numeroDoFinanceiro() : `<div class="numero"><span>A receber</span><strong>${P.moeda(receber)}</strong><small>já recebido ${P.moeda(recebido)}</small></div>`}
     </div>`;
+  }
+  /* "A receber" e "já recebido" vêm do Financeiro, com a mesma conta de lá:
+     a receber = tudo que ainda não foi recebido; já recebido = recebido nos fechamentos deste ano */
+  function numeroDoFinanceiro() {
+    const ano = String(new Date().getFullYear());
+    const reais = finLinhas.filter((f) => !f.exemplo);
+    const aReceber = reais.filter((f) => f.status !== "Recebido").reduce((s, f) => s + P.num(f.cache), 0);
+    const recebidoAno = reais.filter((f) => f.status === "Recebido" && String(f.fechamento || "").slice(0, 4) === ano).reduce((s, f) => s + P.num(f.cache), 0);
+    return `<div class="numero"><span>A receber</span><strong>${P.moeda(aReceber)}</strong><small>já recebido em ${ano}: ${P.moeda(recebidoAno)} (do Financeiro)</small></div>`;
   }
 
   /* ---------- Visão QUADRO ---------- */
@@ -535,13 +544,15 @@
      parte recebida = 50% pago. Vale para os recebimentos ligados à campanha e, quando
      não tem nenhum ligado, para os que têm o mesmo nome da campanha.
      Se estava diferente no banco, já corrige lá também. */
+  let finLinhas = null; /* os recebimentos do Financeiro (para os números do topo) */
   async function pagamentoDoFinanceiro() {
     let fin;
     try {
-      const { data, error } = await banco.from("financeiro").select("id,campanha_id,marca,status");
+      const { data, error } = await banco.from("financeiro").select("*");
       if (error) throw error;
-      fin = data || [];
-    } catch (e) { return; } /* sem o Financeiro: fica como está */
+      fin = (data || []).filter((f) => !f.pessoa || f.pessoa === "Mônica" || f.pessoa === "Casal");
+      finLinhas = fin;
+    } catch (e) { finLinhas = null; return; } /* sem o Financeiro: fica como está */
     const porId = {}, porNome = {};
     fin.forEach((f) => {
       if (f.campanha_id) (porId[f.campanha_id] = porId[f.campanha_id] || []).push(f);
