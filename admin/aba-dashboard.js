@@ -6,7 +6,7 @@
    ===================================================================== */
 (() => {
   const SUBS = [["dia", "Meu Dia"]];
-  const NOME_TIPO = { gravar: "Gravar", editar: "Editar", postar: "Postar", prazo: "Prazo", nf: "NF", pagamento: "Pagamento" };
+  const NOME_TIPO = { gravar: "Gravar", editar: "Editar", postar: "Postar", prazo: "Entrega", nf: "NF", pagamento: "Pagamento" };
   let sub = "dia", el = null;
   let agenda = [], camps = [], fin = [], ticks = {};
 

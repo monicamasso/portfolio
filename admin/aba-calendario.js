@@ -6,9 +6,9 @@
   const CAMPOS = ["titulo", "marca", "tipo", "data", "status"];
   const TIPOS = [["gravar", "Gravar"], ["editar", "Editar"], ["postar", "Postar"]];
   const ORDEM_TIPO = { gravar: 0, editar: 1, postar: 2, prazo: 3, nf: 4, pagamento: 5 };
-  const EXTRAS = { prazo: "Prazo", nf: "NF", pagamento: "Pagamento" };
+  const EXTRAS = { prazo: "Entrega", nf: "NF", pagamento: "Pagamento" };
   /* nome do cartão depois de feito: mostra o que aconteceu naquele dia */
-  const FEITO = { gravar: "Gravado: ", editar: "Editado: ", postar: "Postado: ", nf: "NF emitida: ", pagamento: "Pago: " };
+  const FEITO = { gravar: "Gravado: ", editar: "Editado: ", postar: "Postado: ", prazo: "Entregue: ", nf: "NF emitida: ", pagamento: "Pago: " };
   const CAMPO_DATA = { gravar: "dia_gravacao", editar: "dia_edicao", postar: "dia_postagem", prazo: "prazo", nf: "dia_nf", pagamento: "previsao_pagamento" };
   const SEMANA = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
   const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
@@ -45,7 +45,7 @@
       um("gravar", c.dia_gravacao, "Gravar: ", gravou(c)),
       um("editar", c.dia_edicao, "Editar: ", editou(c)),
       um("postar", c.dia_postagem, "Postar: ", postou(c)),
-      um("prazo", c.prazo, "Prazo: ", concluida(c) || DEPOIS_DA_EDICAO.includes(c.status)),
+      um("prazo", c.prazo, "Entrega: ", concluida(c) || DEPOIS_DA_EDICAO.includes(c.status)),
       c.nota_fiscal === "Não é necessário" ? null : um("nf", c.dia_nf, "Emitir NF: ", c.nota_fiscal === "Emitida"),
       um("pagamento", c.previsao_pagamento, "Receber: ", c.pagamento === "Pago" || concluida(c))
     ].filter(Boolean);
@@ -145,7 +145,7 @@
 
   function desenhar() {
     P.$("#mesAtual", el).textContent = `${MESES[mes]} ${ano}`;
-    P.$("#chipsTipo", el).innerHTML = [["todos", "Todos"], ...TIPOS, ["prazo", "Prazos"], ["nf", "NF"], ["pagamento", "Pagamentos"]].map(([v, t]) =>
+    P.$("#chipsTipo", el).innerHTML = [["todos", "Todos"], ...TIPOS, ["prazo", "Entregas"], ["nf", "NF"], ["pagamento", "Pagamentos"]].map(([v, t]) =>
       `<button type="button" class="chip" data-tipo="${v}" aria-pressed="${filtro === v}">${t}</button>`).join("");
     P.$("#gradeCal", el).innerHTML = grade();
     P.$("#atrasos", el).innerHTML = atrasados();
