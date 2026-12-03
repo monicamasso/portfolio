@@ -71,8 +71,10 @@
 
   /* Conteúdo já entregue: do status "Enviar para Aprovação" em diante (na ordem dos seus status) */
   const entregue = (x) => { const i = STATUS.findIndex((s) => s[0] === x.status), corte = STATUS.findIndex((s) => s[0] === "Enviar para Aprovação"); return i >= 0 && corte >= 0 && i >= corte; };
+  /* "Entregue" no card: vale o seu tique (aqui ou no Calendário); sem tique, conta sozinho pelo status ou etapa */
+  const entregou = (x) => { const k = `cal:prazo:${x.id}`; return k in ticks ? ticks[k] === true : entregue(x) || finalizada(x) || x.status === "Concluído" || x.status === "Entregue"; };
   function etiquetaPrazo(x) {
-    if (!x.prazo || finalizada(x) || arquivada(x) || entregue(x) || feitoTique("prazo", x.id) || x.status === "Concluído") return "";
+    if (!x.prazo || finalizada(x) || arquivada(x) || entregue(x) || entregou(x) || x.status === "Concluído") return "";
     const d = P.diasAte(x.prazo);
     if (d < 0) return `<span class="pilula p-vermelho">atrasada ${P.plural(-d, "dia", "dias")}</span>`;
     if (d === 0) return '<span class="pilula p-amarelo">vence hoje</span>';
@@ -108,8 +110,8 @@
       feitoTique("editar", x.id) ? `<span class="card-data card-feito">${P.ic("check", "ic-p")}editado</span>` : x.dia_edicao ? `<span class="card-data">${P.ic("editar", "ic-p")}editar ${P.dataBR(x.dia_edicao)}</span>` : "",
       feitoTique("postar", x.id) ? `<span class="card-data card-feito">${P.ic("check", "ic-p")}postado${x.dia_postagem ? " " + P.dataBR(x.dia_postagem) : ""}</span>` : x.dia_postagem ? `<span class="card-data">${P.ic("calendario", "ic-p")}postar ${P.dataBR(x.dia_postagem)}</span>` : "",
       x.dia_nf && x.nota_fiscal !== "Emitida" ? `<span class="card-data">${P.ic("calendario", "ic-p")}emitir NF ${P.dataBR(x.dia_nf)}</span>` : "",
-      feitoTique("prazo", x.id) ? `<span class="card-data card-feito">${P.ic("check", "ic-p")}entregue</span>` : x.prazo ? `<span class="card-data">${P.ic("calendario", "ic-p")}entrega ${P.dataBR(x.prazo)}</span>` : "",
-      x.previsao_pagamento ? `<span class="card-data">${P.ic("maleta", "ic-p")}pagamento ${P.dataBR(x.previsao_pagamento)}</span>` : ""
+      entregou(x) ? `<span class="card-data card-feito">${P.ic("check", "ic-p")}entregue</span>` : x.prazo ? `<span class="card-data">${P.ic("calendario", "ic-p")}entrega ${P.dataBR(x.prazo)}</span>` : "",
+      x.pagamento === "Pago" ? `<span class="card-data card-feito">${P.ic("check", "ic-p")}pago</span>` : x.pagamento === "50% pago" ? `<span class="card-data card-feito">${P.ic("check", "ic-p")}50% pago</span>${x.previsao_pagamento ? `<span class="card-data">${P.ic("maleta", "ic-p")}restante ${P.dataBR(x.previsao_pagamento)}</span>` : ""}` : x.previsao_pagamento ? `<span class="card-data">${P.ic("maleta", "ic-p")}pagamento ${P.dataBR(x.previsao_pagamento)}</span>` : ""
     ].join("");
     return `<div class="card-camp${x.favorita ? " favorita" : ""}" draggable="true" data-id="${x.id}" tabindex="0">
       <div class="card-nome">${nome(x)}${P.seloExemplo(x)}</div>
@@ -201,7 +203,7 @@
     const valoresFin = { _parcela: base.parcela || "", _prazo_dias: base.prazo_dias || "", _prazo_apos: base.prazo_apos || "", _prazo_base: base.prazo_base || "", _prazo_fim_mes: !!base.prazo_fim_mes, _prazo_obs: base.prazo_obs || "" };
     P.formulario({
       titulo: x ? "Editar campanha" : "Adicionar campanha",
-      valores: x ? { ...x, ...valoresFin, etapa: etapaDe(x), _gravado: feitoTique("gravar", x.id), _editado: feitoTique("editar", x.id), _postado: feitoTique("postar", x.id), _entregue: feitoTique("prazo", x.id), _nf_emitida: x.nota_fiscal === "Emitida", _instagram: (marca && marca.instagram) || "", _email: (marca && marca.email) || "", telefone: x.telefone || (marca && marca.telefone) || "" } : { etapa: etapaInicial || ETAPAS[0][0], status: "Aguardando Produtos", qtd: 1, pagamento: "Nada pago", favorita: false },
+      valores: x ? { ...x, ...valoresFin, etapa: etapaDe(x), _gravado: feitoTique("gravar", x.id), _editado: feitoTique("editar", x.id), _postado: feitoTique("postar", x.id), _entregue: entregou(x), _nf_emitida: x.nota_fiscal === "Emitida", _instagram: (marca && marca.instagram) || "", _email: (marca && marca.email) || "", telefone: x.telefone || (marca && marca.telefone) || "" } : { etapa: etapaInicial || ETAPAS[0][0], status: "Aguardando Produtos", qtd: 1, pagamento: "Nada pago", favorita: false },
       campos: [
         { tipo: "secao", r: "Marca" },
         { n: "campanha", r: "Campanha / marca", obrig: true },
@@ -243,7 +245,7 @@
       ],
       salvar: async (dados) => {
         /* "Já gravado" e "Já editado" não vão na tabela campanhas: viram tiques (os mesmos do Calendário) */
-        const gravado = dados._gravado, editado = dados._editado, postado = dados._postado, entregou = dados._entregue;
+        const gravado = dados._gravado, editado = dados._editado, postado = dados._postado, entregouMarcado = dados._entregue;
         delete dados._entregue;
         const nfEmitida = !!dados._nf_emitida, nfAntes = !!(x && x.nota_fiscal === "Emitida");
         delete dados._gravado; delete dados._editado; delete dados._postado; delete dados._nf_emitida;
@@ -281,7 +283,7 @@
           await salvarTique("gravar", id, !!gravado);
           await salvarTique("editar", id, !!editado);
           await salvarTique("postar", id, !!postado);
-          await salvarTique("prazo", id, !!entregou);
+          if (x ? entregou({ ...x, ...dados }) !== !!entregouMarcado : !!entregouMarcado) await salvarTique("prazo", id, !!entregouMarcado, true);
           await salvarPostagens(dados.campanha);
           /* a marca desta campanha entra (ou se atualiza) na aba Marcas */
           if (P.marcasSync) await P.marcasSync.daCampanha({ ...(x || {}), ...dados, id }, contatoMarca);
@@ -469,9 +471,9 @@
     ticks = {};
     (m || []).forEach((t) => { ticks[t.chave] = t.marcado !== false; });
   }
-  async function salvarTique(tipo, id, sim) {
+  async function salvarTique(tipo, id, sim, sempre = false) {
     const chave = `cal:${tipo}:${id}`;
-    if ((ticks[chave] === true) === sim) return;
+    if (!sempre && (ticks[chave] === true) === sim) return;
     ticks[chave] = sim;
     try {
       const { error } = await banco.from("marcados").upsert({ chave, marcado: sim, atualizado_em: new Date().toISOString() });

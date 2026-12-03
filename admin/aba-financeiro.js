@@ -245,6 +245,8 @@
           delete dados.parcela;
           P.avisar("parcela-sql", "Para a coluna Pagamento (Único, 1/2, 2/2) ficar salva direitinho, rode o banco.sql de novo no Supabase.");
         }
+        /* Colocou a data em "Recebido em": já conta como Recebido (e a campanha fica Paga) */
+        if (dados.recebido && dados.status !== "Recebido") dados.status = "Recebido";
         /* Marcou Recebido: preenche a data e leva para o mês certo */
         if (dados.status === "Recebido") {
           if (!dados.recebido) dados.recebido = P.hoje();
