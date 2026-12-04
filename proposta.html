@@ -1331,7 +1331,12 @@
   #numeros .plat-caixa .plataformas::-webkit-scrollbar-thumb{background:var(--pink);border-radius:999px}
   @supports not selector(::-webkit-scrollbar){#numeros .plat-caixa .plataformas{scrollbar-width:thin;scrollbar-color:var(--pink) #ececec}}
   @media (max-width:700px){.plat-caixa{padding:16px 14px 10px;border-radius:20px}#numeros .plat-caixa .plataforma{flex-basis:100%;width:100%}}
-  /* Seletor de idioma, no canto direito do topo */
+  /* Pílula de vidro escuro com o tipo do vídeo, no topo da capa */
+.vid-pill{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:2;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:"Poppins",sans-serif;font-size:.72rem;font-weight:500;line-height:1.2;padding:6px 13px;border-radius:999px;color:#fff;background:rgba(15,15,15,.45);border:1px solid rgba(255,255,255,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:none}
+.vid-pill i{font-style:normal;color:#ff6fbd;margin-right:6px}
+@media (max-width:600px){.vid-pill{top:8px;font-size:.66rem;padding:5px 9px;width:max-content;white-space:normal;text-align:center;border-radius:14px}.vid-pill i{margin-right:4px}}
+#trabalhos .vid-brand{margin-top:12px}
+/* Seletor de idioma, no canto direito do topo */
   .idiomas{display:flex;gap:2px;padding:3px;background:#fff;border:1px solid #d8d8d8;border-radius:999px;flex:none;margin-left:auto}
   .idiomas a{display:block;min-width:30px;padding:5px 8px;border-radius:999px;text-align:center;text-decoration:none;font-size:.72rem;font-weight:600;line-height:1.2;color:var(--ink)}
   .idiomas a:hover{background:rgba(0,0,0,.07)}
@@ -2386,15 +2391,18 @@ function capaYT(img) {
 }
 
 function cardVideo(v, i) {
+  /* Tipo do vídeo em pílula sobre a capa; no TikTok Shop o texto é o número de vendas e fica embaixo */
+  const tt = v.nicho === "TikTok Shop";
   return `<button type="button" class="work vid" data-i="${i}" aria-label="Assistir vídeo ${esc(v.tipo)} para ${esc(v.marca)}">
     <span class="vid-thumb">
       <img src="https://i.ytimg.com/vi/${esc(v.id)}/maxresdefault.jpg" data-id="${esc(v.id)}" alt="" loading="lazy" decoding="async" onload="capaYT(this)" onerror="this.dataset.fallback='1';this.src='https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg'">
+      ${tt ? "" : `<span class="vid-pill"><i aria-hidden="true">✦</i>${esc(v.tipo)}</span>`}
       <span class="play" aria-hidden="true"></span>
     </span>
     <span class="work-body">
       <span class="work-niche">${esc(v.nicho)}</span>
       <span class="vid-brand">${esc(v.marca)}</span>
-      <span class="vid-type">${esc(v.tipo)}</span>
+      ${tt ? `<span class="vid-type">${esc(v.tipo)}</span>` : ""}
       ${v.destaque ? `<span class="vid-destaque">${esc(v.destaque)}</span>` : ""}
     </span>
   </button>`;
