@@ -1331,6 +1331,24 @@
   #numeros .plat-caixa .plataformas::-webkit-scrollbar-thumb{background:var(--pink);border-radius:999px}
   @supports not selector(::-webkit-scrollbar){#numeros .plat-caixa .plataformas{scrollbar-width:thin;scrollbar-color:var(--pink) #ececec}}
   @media (max-width:700px){.plat-caixa{padding:16px 14px 10px;border-radius:20px}#numeros .plat-caixa .plataforma{flex-basis:100%;width:100%}}
+  /* Seletor de idioma, no canto direito do topo */
+  .idiomas{display:flex;gap:2px;padding:3px;background:#fff;border:1px solid #d8d8d8;border-radius:999px;flex:none;margin-left:auto}
+  .idiomas a{display:block;min-width:30px;padding:5px 8px;border-radius:999px;text-align:center;text-decoration:none;font-size:.72rem;font-weight:600;line-height:1.2;color:var(--ink)}
+  .idiomas a:hover{background:rgba(0,0,0,.07)}
+  .idiomas a[aria-current="true"]{background:var(--pink);color:#fff}
+  @media (min-width:901px){
+    .header .wrap{grid-template-columns:.8fr 1.2fr auto;column-gap:clamp(16px,2.4vw,36px)}
+    .header .wrap .idiomas{order:3;margin-left:0;justify-self:end}
+    .header .nav a{padding-left:clamp(8px,.9vw,14px);padding-right:clamp(8px,.9vw,14px)}
+  }
+  @media (max-width:900px){.header .wrap{gap:12px}}
+  @media (max-width:370px){.header .logo small{display:none}}
+@media (min-width:901px) and (max-width:1180px){
+  .header .wrap{grid-template-columns:auto minmax(0,1fr) auto;column-gap:14px}
+  .header .logo small{display:none}
+  .header .nav ul{margin-left:0;width:100%;gap:0}
+  .header .nav a{padding-left:7px;padding-right:7px;font-size:.8rem;white-space:nowrap}
+}
 </style>
 </head>
 <body>
@@ -1339,6 +1357,9 @@
 <header class="header" id="topo">
   <div class="wrap">
     <a href="#inicio" class="logo" aria-label="Mônica Masso, creator. Ir para o início"><span class="spark" aria-hidden="true"></span><span class="logo-nome">Mônica <em>Masso</em></span><small>creator</small></a>
+    <div class="idiomas" role="group" aria-label="Idioma / Language">
+      <a href="?lang=pt" data-lang="pt" lang="pt" title="Português">PT</a><a href="?lang=en" data-lang="en" lang="en" title="English">EN</a><a href="?lang=es" data-lang="es" lang="es" title="Español">ES</a>
+    </div>
     <button class="burger" id="burger" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu">
       <span></span><span></span><span></span>
     </button>
@@ -2944,5 +2965,7 @@ document.addEventListener("keydown", (e) => {
 /* Ano automático no rodapé */
 $("#year").textContent = new Date().getFullYear();
 </script>
+<!-- Idiomas: PT (original), EN e ES. As traduções ficam em js/idiomas.js -->
+<script src="js/idiomas.js"></script>
 </body>
 </html>
