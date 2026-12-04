@@ -69,15 +69,15 @@
     /* sobre mim */
     "Hello, I’m": ["Hello, I’m", "Hola, soy"],
     "Arquiteta": ["Architect", "Arquitecta"],
-    "de formação: olhar estético e composição visual.": ["by training: aesthetic eye and visual composition.", "de formación: mirada estética y composición visual."],
-    "29 anos, gravando de SP para marcas do Brasil.": ["29 years old, shooting in São Paulo state, Brazil.", "29 años, grabando desde São Paulo, Brasil."],
-    "Mentora & manager": ["Mentor & manager", "Mentora & manager"],
-    "com olhar de marca: sei por que um conteúdo se destaca.": ["with a brand mindset: I know why content stands out.", "con mirada de marca: sé por qué un contenido destaca."],
-    "Gravo em 4K": ["I shoot in 4K", "Grabo en 4K"],
-    "com áudio profissional.": ["with professional audio.", "con audio profesional."],
-    "criativa e com foco em qualidade.": ["creative and quality-focused.", "creativa y enfocada en la calidad."],
     "Sem surpresa": ["No surprises", "Sin sorpresas"],
-    "roteiro aprovado antes de gravar e uma rodada de ajuste.": ["script approved before shooting, plus one revision round.", "guion aprobado antes de grabar y una ronda de ajustes."],
+    "de formação, com olhar estético para composição visual.": ["by training, with an aesthetic eye for visual composition.", "de formación, con mirada estética para la composición visual."],
+    "com 29 anos, gravando do interior de SP para marcas nacionais e internacionais.": ["29 years old, shooting in inland São Paulo for Brazilian and international brands.", "con 29 años, grabando desde el interior de São Paulo para marcas nacionales e internacionales."],
+    "Mentora e manager": ["Mentor & manager", "Mentora y manager"],
+    "por conhecer o olhar da marca, sei como destacar um conteúdo.": ["knowing how brands think, I know how to make content stand out.", "como conozco la mirada de la marca, sé cómo hacer destacar un contenido."],
+    "Foco em qualidade": ["Focus on quality", "Foco en la calidad"],
+    "gravo em 4K com áudio profissional.": ["I shoot in 4K with professional audio.", "grabo en 4K con audio profesional."],
+    "pra ninguém perder o interesse assistindo seu conteúdo.": ["so no one loses interest while watching your content.", "para que nadie pierda el interés al ver tu contenido."],
+    "roteiro aprovado antes de gravar.": ["script approved before shooting.", "guion aprobado antes de grabar."],
     "Mônica Masso sentada com o notebook, gravando com o celular": ["Mônica Masso sitting with a laptop, filming with her phone", "Mônica Masso sentada con la laptop, grabando con el celular"],
 
     /* destaques */
