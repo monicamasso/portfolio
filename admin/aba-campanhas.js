@@ -124,10 +124,33 @@
     ].join("");
     return `<div class="card-camp${x.favorita ? " favorita" : ""}" draggable="true" data-id="${x.id}" tabindex="0">
       <div class="card-nome">${nome(x)}${P.seloExemplo(x)}</div>
-      <div class="card-pilulas">${pilula(STATUS, x.status)}${etiquetaPrazo(x)}</div>
+      <div class="card-pilulas"><span class="pilula-troca" data-troca-status title="Trocar o status" tabindex="0">${pilula(STATUS, x.status) || '<span class="pilula p-bolinha p-cinza">Sem status</span>'}</span>${etiquetaPrazo(x)}</div>
       ${datas ? `<div class="card-datas">${datas}</div>` : ""}
       ${P.num(x.valor) ? `<div class="card-valor">${P.moeda(x.valor)}</div>` : ""}
     </div>`;
+  }
+  function menuStatus(ancora, x) {
+    document.querySelectorAll(".menu-status").forEach((m) => m.remove());
+    const menu = document.createElement("div");
+    menu.className = "menu-status";
+    menu.innerHTML = STATUS.map((s) => `<button type="button" class="menu-status-op${s[0] === x.status ? " atual" : ""}" data-s="${P.esc(s[0])}">${pilula(STATUS, s[0])}${s[0] === x.status ? P.ic("check", "ic-p") : ""}</button>`).join("");
+    document.body.appendChild(menu);
+    const r = ancora.getBoundingClientRect(), h = menu.offsetHeight, w = menu.offsetWidth;
+    menu.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + "px";
+    menu.style.top = (r.bottom + 4 + h > window.innerHeight ? Math.max(8, r.top - h - 4) : r.bottom + 4) + "px";
+    const fechar = () => { menu.remove(); document.removeEventListener("mousedown", fora, true); document.removeEventListener("keydown", tecla, true); };
+    const fora = (e) => { if (!menu.contains(e.target)) fechar(); };
+    const tecla = (e) => { if (e.key === "Escape") fechar(); };
+    document.addEventListener("mousedown", fora, true);
+    document.addEventListener("keydown", tecla, true);
+    menu.addEventListener("click", async (e) => {
+      const b = e.target.closest("[data-s]");
+      if (!b) return;
+      const novo = b.dataset.s;
+      fechar();
+      if (novo === x.status) return;
+      if (await P.gravar("campanhas", { status: novo }, x.id)) { x.status = novo; desenhar(); }
+    });
   }
   function quadro() {
     const l = lista();
@@ -647,6 +670,13 @@
         if (th) {
           ordem = ordem.col === th.dataset.col ? { col: ordem.col, dir: -ordem.dir } : { col: th.dataset.col, dir: 1 };
           return desenhar();
+        }
+        /* Clicar no status do card abre a lista de status ali mesmo, sem abrir a ficha */
+        const troca = e.target.closest("[data-troca-status]");
+        if (troca) {
+          const cardId = Number(troca.closest("[data-id]").dataset.id), cx = camps.find((c) => c.id === cardId);
+          if (cx) menuStatus(troca, cx);
+          return;
         }
         const alvoId = e.target.closest("[data-id]");
         if (!alvoId) return;

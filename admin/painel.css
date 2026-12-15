@@ -555,3 +555,11 @@ input,select,textarea,button{font-weight:inherit}
 .entrega-cartao .datas-grupo{grid-template-columns:1fr}
 .entrega-cartao .datas-grupo .campo-check{padding-bottom:0}
 .entrega-cartao .postagem{grid-template-columns:1fr 1fr}
+
+/* Troca rápida de status no card do quadro */
+.pilula-troca{cursor:pointer;display:inline-flex;border-radius:999px}
+.pilula-troca:hover .pilula,.pilula-troca:focus-visible .pilula{filter:brightness(.96);box-shadow:0 0 0 1px currentColor}
+.menu-status{position:fixed;z-index:9999;background:#fff;border:1px solid var(--gray-claro,#e6e6e6);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:6px;display:flex;flex-direction:column;gap:2px;max-height:320px;overflow:auto;min-width:200px}
+.menu-status-op{display:flex;align-items:center;justify-content:space-between;gap:10px;background:none;border:0;border-radius:6px;padding:5px 8px;cursor:pointer;font-family:inherit}
+.menu-status-op:hover{background:#f5f5f5}
+.menu-status-op.atual{background:#fafafa}
