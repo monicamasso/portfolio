@@ -526,6 +526,15 @@
         desenharVideos();
       }
     });
+    /* atalho no começo da ficha, em Andamento: cria o vídeo e leva até ele */
+    const atalho = document.createElement("div");
+    atalho.className = "atalho-video";
+    atalho.innerHTML = `<button type="button" class="bt">${P.ic("mais", "ic-p")}Outro vídeo</button><span class="ajuda">Para campanhas com mais de um vídeo, cada um com suas datas</span>`;
+    bloco.after(atalho);
+    atalho.querySelector("button").addEventListener("click", () => {
+      outros.querySelector("[data-mais-video]").click();
+      v1.scrollIntoView({ block: "start", behavior: "smooth" });
+    });
     /* espera o resto da ficha ficar pronto para o primeiro desenho */
     setTimeout(desenharVideos, 0);
   }

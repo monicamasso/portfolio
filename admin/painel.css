@@ -578,3 +578,4 @@ input,select,textarea,button{font-weight:inherit}
 .video-bloco:not(.sozinho) .entrega-cartoes{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
 .video-bloco:not(.sozinho) [data-mais-postagem]{display:none}
 .sem-postagem .so-postagem{display:none}
+.atalho-video{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
