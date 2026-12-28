@@ -563,3 +563,18 @@ input,select,textarea,button{font-weight:inherit}
 .menu-status-op{display:flex;align-items:center;justify-content:space-between;gap:10px;background:none;border:0;border-radius:6px;padding:5px 8px;cursor:pointer;font-family:inherit}
 .menu-status-op:hover{background:#f5f5f5}
 .menu-status-op.atual{background:#fafafa}
+
+/* Campanha com mais de um vídeo: um bloco por vídeo na ficha */
+.video-bloco,.videos-outros{grid-column:1/-1}
+.video-bloco{display:grid;gap:10px;background:#fafafa;border-radius:12px;padding:12px 14px}
+.video-bloco.sozinho{background:none;padding:0}
+.video-bloco.sozinho .video-topo{display:none}
+.video-topo{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px}
+.video-topo b{font-weight:500;font-size:13px}
+.video-topo input{border:1px solid transparent;background:none;border-radius:6px;padding:4px 8px;margin-left:-8px;font:inherit;font-size:13px;font-weight:500;min-width:0;flex:1}
+.video-topo input:hover,.video-topo input:focus{border-color:var(--line);background:#fff;outline:none}
+.videos-outros{display:grid;gap:12px;justify-items:start}
+.videos-outros .video-bloco{width:100%}
+.video-bloco:not(.sozinho) .entrega-cartoes{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.video-bloco:not(.sozinho) [data-mais-postagem]{display:none}
+.sem-postagem .so-postagem{display:none}

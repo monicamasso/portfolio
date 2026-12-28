@@ -99,6 +99,7 @@
     ]);
     agenda = a || [];
     camps = c || [];
+    if (P.videosCamp) await P.videosCamp.juntar(camps);
     fin = (f || []).filter((x) => !x.pessoa || x.pessoa === "Mônica" || x.pessoa === "Casal");
     ticks = {};
     (m || []).forEach((t) => { ticks[t.chave] = t.marcado !== false; });

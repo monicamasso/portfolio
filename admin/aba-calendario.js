@@ -29,6 +29,31 @@
   const gravou = (c) => concluida(c) || etapaPos(c) >= ETAPAS.indexOf("Pós-Produção") || editou(c); /* se já editou, já gravou */
   const editou = (c) => concluida(c) || etapaPos(c) >= ETAPAS.indexOf("Aguardando Pagamento") || DEPOIS_DA_EDICAO.includes(c.status);
 
+  /* ---------- Campanhas com mais de um vídeo ----------
+     O Vídeo 1 são as datas da própria campanha. Os outros ficam na tabela "ajustes",
+     chave campanha.videos:ID = { prox, lista: [{ n, nome, dia_gravacao, dia_edicao, prazo, dia_postagem }] }.
+     O n nunca se repete, e os tiques de cada vídeo usam a chave cal:tipo:ID:vN. */
+  P.videosCamp = {
+    /* coloca c._videos em cada campanha; devolve false se não conseguiu ler */
+    async juntar(camps) {
+      const { data, error } = await banco.from("ajustes").select("chave,valor").like("chave", "campanha.videos:%");
+      const mapa = {};
+      (data || []).forEach((l) => { if (String(l.chave).startsWith("campanha.videos:")) mapa[String(l.chave).split(":")[1]] = l.valor; });
+      camps.forEach((c) => { const v = mapa[c.id]; c._videos = v && Array.isArray(v.lista) ? v : { prox: 2, lista: [] }; });
+      if (error) P.avisar("videos-camp", "Não consegui ler os vídeos separados das campanhas agora. Recarregue a página.");
+      return !error;
+    },
+    async salvar(id, valor) {
+      try {
+        const { error } = await banco.from("ajustes").upsert({ chave: `campanha.videos:${id}`, valor, atualizado_em: new Date().toISOString() });
+        if (error) throw error;
+        return true;
+      } catch (e) { P.toast(P.erroAmigavel(e, "ajustes"), true); return false; }
+    },
+    extras: (c) => (c && c._videos && c._videos.lista) || [],
+    nome: (v, i) => String(v.nome || "").trim() || `vídeo ${i + 2}`
+  };
+
   /* Os compromissos que vêm sozinhos das campanhas: gravar, editar e prazo de entrega */
   /* Checklist: o que você ticou fica na tabela "marcados" (chave cal:tipo:id).
      Se você ticou ou desticou, vale o seu tique; se não mexeu, vale o automático pela etapa/status. */
@@ -36,16 +61,30 @@
   const comTique = (chave, auto) => (chave in ticks ? (ticks[chave] ? "feito" : "a fazer") : auto ? "feito" : "a fazer");
   function daCampanha(c) {
     const base = { _camp: true, id: c.id, titulo: c.campanha || "Campanha", marca: c.cliente };
-    const um = (tipo, data, rotulo, auto) => {
+    const extras = P.videosCamp.extras(c);
+    /* v = { n, nome } quando o item é de um vídeo específico */
+    const um = (tipo, data, rotulo, auto, v = null) => {
       if (!data) return null;
-      const chave = `cal:${tipo}:${c.id}`, status = comTique(chave, auto);
-      return { ...base, _tipo: tipo, data, chave, status, rotulo: status === "feito" && FEITO[tipo] ? FEITO[tipo] : rotulo };
+      const chave = `cal:${tipo}:${c.id}${v && v.n ? `:v${v.n}` : ""}`, status = comTique(chave, auto);
+      const doVideo = v ? { titulo: `${base.titulo} · ${v.nome}`, marca: c.cliente === c.campanha ? "" : c.cliente, _n: v.n || null } : {};
+      return { ...base, ...doVideo, _tipo: tipo, data, chave, status, rotulo: status === "feito" && FEITO[tipo] ? FEITO[tipo] : rotulo };
     };
+    const v1 = extras.length ? { n: null, nome: "vídeo 1" } : null;
     return [
-      um("gravar", c.dia_gravacao, "Gravar: ", gravou(c)),
-      um("editar", c.dia_edicao, "Editar: ", editou(c)),
-      um("postar", c.dia_postagem, "Postar: ", postou(c)),
-      um("prazo", c.prazo, "Entrega: ", concluida(c) || DEPOIS_DA_EDICAO.includes(c.status)),
+      um("gravar", c.dia_gravacao, "Gravar: ", gravou(c), v1),
+      um("editar", c.dia_edicao, "Editar: ", editou(c), v1),
+      um("postar", c.dia_postagem, "Postar: ", postou(c), v1),
+      um("prazo", c.prazo, "Entrega: ", concluida(c) || DEPOIS_DA_EDICAO.includes(c.status), v1),
+      /* os outros vídeos: só contam como feitos com o seu tique (ou com a campanha concluída) */
+      ...extras.flatMap((x, i) => {
+        const v = { n: x.n, nome: P.videosCamp.nome(x, i) };
+        return [
+          um("gravar", x.dia_gravacao, "Gravar: ", concluida(c), v),
+          um("editar", x.dia_edicao, "Editar: ", concluida(c), v),
+          um("postar", x.dia_postagem, "Postar: ", concluida(c), v),
+          um("prazo", x.prazo, "Entrega: ", concluida(c), v)
+        ];
+      }),
       c.nota_fiscal === "Não é necessário" ? null : um("nf", c.dia_nf, "Emitir NF: ", c.nota_fiscal === "Emitida"),
       um("pagamento", c.previsao_pagamento, "Receber: ", c.pagamento === "Pago" || concluida(c))
     ].filter(Boolean);
@@ -96,7 +135,7 @@
     const feito = x.status === "feito";
     const rotulo = rotuloDe(x);
     const tique = x._camp ? x.chave : `c${x.id}`;
-    return `<div role="button" tabindex="0" draggable="true" class="cal-item t-${x._tipo}${feito ? " feito" : ""}${x._camp && feito ? " registro" : ""}" data-item="${x._camp ? "p" : "c"}${x.id}" data-mover="${x._camp ? "p" : "c"}:${x._tipo}:${x.id}" title="${P.esc(rotulo + (x.marca && x.marca !== x.titulo ? " · " + x.marca : "") + (x._camp ? " (da campanha)" : ""))}">
+    return `<div role="button" tabindex="0" draggable="true" class="cal-item t-${x._tipo}${feito ? " feito" : ""}${x._camp && feito ? " registro" : ""}" data-item="${x._camp ? "p" : "c"}${x.id}" data-mover="${x._camp ? "p" : "c"}:${x._tipo}:${x.id}${x._n ? ":" + x._n : ""}" title="${P.esc(rotulo + (x.marca && x.marca !== x.titulo ? " · " + x.marca : "") + (x._camp ? " (da campanha)" : ""))}">
       <span class="cal-check${feito ? " marcado" : ""}" data-tick="${P.esc(tique)}" data-feito="${feito ? "1" : "0"}" role="checkbox" aria-checked="${feito}" aria-label="${feito ? "Desmarcar" : "Marcar como feito"}" title="${feito ? "Feito. Clique para desmarcar" : "Marcar como feito"}">${feito ? P.ic("check", "ic-p") : ""}</span>
       <span class="cal-rotulo">${P.esc(rotulo)}</span></div>`;
   }
@@ -211,7 +250,8 @@
     ticks = {};
     (marcados || []).forEach((m) => { if (String(m.chave).startsWith("cal:")) ticks[m.chave] = m.marcado !== false; });
     /* Campanhas arquivadas (marcas que não responderam) não aparecem no calendário */
-    prazos = (camps || []).filter((c) => Object.values(CAMPO_DATA).some((k) => c[k]) && c.etapa !== "Arquivado" && c.etapa !== "Organização");
+    await P.videosCamp.juntar(camps || []);
+    prazos = (camps || []).filter((c) => (Object.values(CAMPO_DATA).some((k) => c[k]) || P.videosCamp.extras(c).length) && c.etapa !== "Arquivado" && c.etapa !== "Organização");
     P.conferirCampos("calendario", itens, CAMPOS);
   }
 
@@ -289,7 +329,7 @@
         if (!d || !arrastado) return;
         e.preventDefault();
         d.classList.remove("solta");
-        const [origem, tipo, idTxt] = arrastado.split(":"), id = Number(idTxt), novaData = d.dataset.dia;
+        const [origem, tipo, idTxt, nVideo] = arrastado.split(":"), id = Number(idTxt), novaData = d.dataset.dia;
         arrastado = null;
         if (origem === "c") {
           const item = itens.find((x) => x.id === id);
@@ -298,6 +338,16 @@
         } else {
           const campo = CAMPO_DATA[tipo];
           const c = prazos.find((x) => x.id === id);
+          /* item de outro vídeo da campanha: muda só a data daquele vídeo */
+          if (nVideo) {
+            const v = P.videosCamp.extras(c).find((x) => x.n === Number(nVideo));
+            if (!campo || !v || String(v[campo] || "").slice(0, 10) === novaData) return;
+            const antes = v[campo];
+            v[campo] = novaData;
+            if (await P.videosCamp.salvar(id, c._videos)) P.toast(`${nomeTipo(tipo)} · ${c.campanha}, ${P.videosCamp.nome(v, P.videosCamp.extras(c).indexOf(v))} foi para ${P.dataBR(novaData)}`);
+            else v[campo] = antes;
+            return desenhar();
+          }
           if (!campo || !c || String(c[campo] || "").slice(0, 10) === novaData) return;
           if (await P.gravar("campanhas", { [campo]: novaData }, id)) {
             c[campo] = novaData;

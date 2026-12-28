@@ -49,7 +49,7 @@
     { c: "status", t: "Status", val: (x) => pos(STATUS, x.status) },
     { c: "tipo", t: "Tipo", val: (x) => P.normal(x.tipo) },
     { c: "valor", t: "Cachê", val: (x) => P.num(x.valor), num: true },
-    { c: "prazo", t: "Prazo", val: (x) => x.prazo || null },
+    { c: "prazo", t: "Prazo", val: (x) => prazoAtual(x) || null },
     { c: "pagamento", t: "Pagamento", val: (x) => pos(PAGAMENTOS, x.pagamento) }
   ];
 
@@ -73,9 +73,34 @@
   const entregue = (x) => { const i = STATUS.findIndex((s) => s[0] === x.status), corte = STATUS.findIndex((s) => s[0] === "Enviar para Aprovação"); return i >= 0 && corte >= 0 && i >= corte; };
   /* "Entregue" no card: vale o seu tique (aqui ou no Calendário); sem tique, conta sozinho pelo status ou etapa */
   const entregou = (x) => { const k = `cal:prazo:${x.id}`; return k in ticks ? ticks[k] === true : entregue(x) || finalizada(x) || x.status === "Concluído" || x.status === "Entregue"; };
+  /* ---------- Campanhas com mais de um vídeo ---------- */
+  const extrasDe = (x) => (P.videosCamp ? P.videosCamp.extras(x) : []);
+  const feitoExtra = (tipo, x, v) => { const k = `cal:${tipo}:${x.id}:v${v.n}`; return k in ticks ? ticks[k] === true : finalizada(x) || x.status === "Concluído"; };
+  /* a próxima entrega que falta, entre todos os vídeos (com um vídeo só, é o prazo da campanha) */
+  function prazoAtual(x) {
+    const extras = extrasDe(x);
+    if (!extras.length) return x.prazo;
+    const faltam = [entregou(x) ? null : x.prazo, ...extras.map((v) => (feitoExtra("prazo", x, v) ? null : v.prazo))].filter(Boolean);
+    return faltam.sort()[0] || null;
+  }
+  /* No card, uma linha por vídeo: o próximo passo dele, ou "entregue"/"postado" */
+  function linhasVideos(x) {
+    const linha = (nome, dados, feito) => {
+      const passos = [["gravar", "dia_gravacao", "gravar", "video"], ["editar", "dia_edicao", "editar", "editar"], ["prazo", "prazo", "entrega", "calendario"], ["postar", "dia_postagem", "postar", "calendario"]]
+        .filter(([t, campo]) => t !== "postar" || dados[campo] || feito(t));
+      const ultimo = passos.map(([t]) => feito(t)).lastIndexOf(true), prox = passos[ultimo + 1];
+      if (!prox) return `<span class="card-data card-feito">${P.ic("check", "ic-p")}${P.esc(nome)} ${passos[ultimo][0] === "postar" ? "postado" : "entregue"}</span>`;
+      const quando = dados[prox[1]] ? " " + P.dataBR(dados[prox[1]]) : prox[0] !== "prazo" && dados.prazo ? ` (entrega ${P.dataBR(dados.prazo)})` : "";
+      return `<span class="card-data">${P.ic(prox[3], "ic-p")}${P.esc(nome)}: ${prox[2]}${quando}</span>`;
+    };
+    return linha("vídeo 1", x, (t) => (t === "prazo" ? entregou(x) : feitoTique(t, x.id)))
+      + extrasDe(x).map((v, i) => linha(P.videosCamp.nome(v, i), v, (t) => feitoExtra(t, x, v))).join("");
+  }
   function etiquetaPrazo(x) {
-    if (!x.prazo || finalizada(x) || arquivada(x) || entregue(x) || entregou(x) || x.status === "Concluído") return "";
-    const d = P.diasAte(x.prazo);
+    const prazo = prazoAtual(x);
+    if (!prazo || finalizada(x) || arquivada(x) || x.status === "Concluído") return "";
+    if (!extrasDe(x).length && (entregue(x) || entregou(x))) return "";
+    const d = P.diasAte(prazo);
     if (d < 0) return `<span class="pilula p-vermelho">atrasada ${P.plural(-d, "dia", "dias")}</span>`;
     if (d === 0) return '<span class="pilula p-amarelo">vence hoje</span>';
     if (d === 1) return '<span class="pilula p-amarelo">vence amanhã</span>';
@@ -113,13 +138,15 @@
 
   /* ---------- Visão QUADRO ---------- */
   function card(x) {
+    const varios = extrasDe(x).length > 0;
     const datas = [
+      varios ? linhasVideos(x) : "",
       /* "Já gravado" / "Já editado" (ticado aqui ou no Calendário) aparece no lugar da data */
-      feitoTique("gravar", x.id) ? `<span class="card-data card-feito">${P.ic("check", "ic-p")}gravado</span>` : x.dia_gravacao ? `<span class="card-data">${P.ic("video", "ic-p")}gravar ${P.dataBR(x.dia_gravacao)}</span>` : "",
-      feitoTique("editar", x.id) ? `<span class="card-data card-feito">${P.ic("check", "ic-p")}editado</span>` : x.dia_edicao ? `<span class="card-data">${P.ic("editar", "ic-p")}editar ${P.dataBR(x.dia_edicao)}</span>` : "",
-      feitoTique("postar", x.id) ? `<span class="card-data card-feito">${P.ic("check", "ic-p")}postado${x.dia_postagem ? " " + P.dataBR(x.dia_postagem) : ""}</span>` : x.dia_postagem ? `<span class="card-data">${P.ic("calendario", "ic-p")}postar ${P.dataBR(x.dia_postagem)}</span>` : "",
+      varios ? "" : feitoTique("gravar", x.id) ? `<span class="card-data card-feito">${P.ic("check", "ic-p")}gravado</span>` : x.dia_gravacao ? `<span class="card-data">${P.ic("video", "ic-p")}gravar ${P.dataBR(x.dia_gravacao)}</span>` : "",
+      varios ? "" : feitoTique("editar", x.id) ? `<span class="card-data card-feito">${P.ic("check", "ic-p")}editado</span>` : x.dia_edicao ? `<span class="card-data">${P.ic("editar", "ic-p")}editar ${P.dataBR(x.dia_edicao)}</span>` : "",
+      varios ? "" : feitoTique("postar", x.id) ? `<span class="card-data card-feito">${P.ic("check", "ic-p")}postado${x.dia_postagem ? " " + P.dataBR(x.dia_postagem) : ""}</span>` : x.dia_postagem ? `<span class="card-data">${P.ic("calendario", "ic-p")}postar ${P.dataBR(x.dia_postagem)}</span>` : "",
       x.dia_nf && x.nota_fiscal !== "Emitida" ? `<span class="card-data">${P.ic("calendario", "ic-p")}emitir NF ${P.dataBR(x.dia_nf)}</span>` : "",
-      entregou(x) ? `<span class="card-data card-feito">${P.ic("check", "ic-p")}entregue</span>` : x.prazo ? `<span class="card-data">${P.ic("calendario", "ic-p")}entrega ${P.dataBR(x.prazo)}</span>` : "",
+      varios ? "" : entregou(x) ? `<span class="card-data card-feito">${P.ic("check", "ic-p")}entregue</span>` : x.prazo ? `<span class="card-data">${P.ic("calendario", "ic-p")}entrega ${P.dataBR(x.prazo)}</span>` : "",
       x.pagamento === "Pago" ? `<span class="card-data card-feito">${P.ic("check", "ic-p")}pago</span>` : x.pagamento === "50% pago" ? `<span class="card-data card-feito">${P.ic("check", "ic-p")}50% pago</span>${x.previsao_pagamento ? `<span class="card-data">${P.ic("maleta", "ic-p")}restante ${P.dataBR(x.previsao_pagamento)}</span>` : ""}` : x.previsao_pagamento ? `<span class="card-data">${P.ic("maleta", "ic-p")}pagamento ${P.dataBR(x.previsao_pagamento)}</span>` : ""
     ].join("");
     return `<div class="card-camp${x.favorita ? " favorita" : ""}" draggable="true" data-id="${x.id}" tabindex="0">
@@ -183,7 +210,7 @@
       <td>${pilula(STATUS, x.status)}</td>
       <td>${pilula(TIPOS, x.tipo, false)}</td>
       <td class="num">${P.moeda(x.valor)}</td>
-      <td style="white-space:nowrap">${x.prazo ? P.dataBR(x.prazo) : '<span class="fraco">sem prazo</span>'} ${etiquetaPrazo(x)}</td>
+      <td style="white-space:nowrap">${prazoAtual(x) ? P.dataBR(prazoAtual(x)) : `<span class="fraco">${extrasDe(x).length && x.prazo ? "tudo entregue" : "sem prazo"}</span>`} ${etiquetaPrazo(x)}</td>
       <td>${pilula(PAGAMENTOS, x.pagamento, false)}</td>
     </tr>`).join("");
     return `<div class="tabela-rolagem"><table class="tabela"><thead>${cab}</thead>
@@ -301,6 +328,8 @@
         }
         dados.ativa = (ETAPAS.find((e) => e[0] === dados.etapa) || [])[2] !== "finalizada" && (ETAPAS.find((e) => e[0] === dados.etapa) || [])[2] !== "arquivada";
         let ok, id = x ? x.id : null;
+        /* os outros vídeos vão primeiro: se não salvar, a ficha continua aberta e nada se perde */
+        if (x && !(await salvarVideos(x.id))) return false;
         if (x) ok = await P.gravar("campanhas", dados, x.id);
         else {
           /* campanha nova: guarda o número dela para ligar ao Financeiro */
@@ -315,7 +344,11 @@
           await salvarTique("gravar", id, !!gravado);
           await salvarTique("editar", id, !!editado);
           await salvarTique("postar", id, !!postado);
-          if (x ? entregou({ ...x, ...dados }) !== !!entregouMarcado : !!entregouMarcado) await salvarTique("prazo", id, !!entregouMarcado, true);
+          if (!x) await salvarVideos(id);
+          await salvarTiquesVideos(id);
+          /* com vários vídeos, o Status passa a ser do vídeo da vez: o Entregue do Vídeo 1 fica gravado à parte */
+          if (videosFicha.lista.length) await salvarTique("prazo", id, !!entregouMarcado, true);
+          else if (x ? entregou({ ...x, ...dados }) !== !!entregouMarcado : !!entregouMarcado) await salvarTique("prazo", id, !!entregouMarcado, true);
           await salvarPostagens(dados.campanha);
           /* a marca desta campanha entra (ou se atualiza) na aba Marcas */
           if (P.marcasSync) await P.marcasSync.daCampanha({ ...(x || {}), ...dados, id }, contatoMarca);
@@ -327,6 +360,7 @@
       },
       apagar: x ? async () => { const ok = await P.apagar("campanhas", x.id, `Apagar a campanha ${x.campanha || ""}?`); if (ok) { await carregar(); desenhar(); } return ok; } : null
     });
+    prepararVideos(x);
     datasPorStatus();
     await outrasPostagens(x);
     contarDiasUteis();
@@ -386,12 +420,14 @@
       cartoes.append(cartaoPrazo, cartaoPost);
     }
     const tipoCampo = janela.elements.tipo;
+    if (campoPrazo) montarVideos({ janela, cartoes: janela.querySelector(".entrega-cartoes"), bloco, grupos, mudou: () => mostrar() });
     const arrumarEntrega = () => {
       if (!cartaoPost) return;
       const postavel = /reels|tiktok/.test(P.normal(tipoCampo ? tipoCampo.value : ""));
       if (postavel && !grupoPost.dataset.entrega) { grupoPost.dataset.entrega = "1"; cartaoPost.appendChild(grupoPost); }
       if (!postavel && grupoPost.dataset.entrega) { delete grupoPost.dataset.entrega; (grupos[iPost + 1] || resumo).before(grupoPost); }
       cartaoPost.hidden = !postavel;
+      janela.classList.toggle("sem-postagem", !postavel); /* esconde também a postagem dos outros vídeos */
     };
     const mostrar = () => {
       arrumarEntrega();
@@ -410,6 +446,102 @@
     janela.closest(".janela").addEventListener("click", (e) => { if (e.target.closest("[data-valor]") || e.target.closest(".escolha-op")) setTimeout(mostrar, 0); });
     janela.addEventListener("click", () => setTimeout(mostrar, 0));
     mostrar();
+  }
+
+  /* ---------- Vários vídeos na mesma campanha ----------
+     Com um vídeo só, a seção Entrega fica como sempre, com o botão "Outro vídeo".
+     Com dois ou mais, vira um bloco por vídeo: gravação, edição, entrega (e postagem). */
+  const PASSOS_VIDEO = [["gravar", "dia_gravacao", "Gravação", "Já gravado", "video"], ["editar", "dia_edicao", "Edição", "Já editado", "editar"], ["prazo", "prazo", "Prazo de entrega", "Entregue", "calendario"], ["postar", "dia_postagem", "Dia da postagem", "Já foi postado", "calendario"]];
+  let videosFicha = { prox: 2, lista: [] }, videosAntes = "", tiquesVideos = {}, tiquesAntes = {};
+
+  function prepararVideos(x) {
+    videosFicha = JSON.parse(JSON.stringify((x && x._videos) || { prox: 2, lista: [] }));
+    videosAntes = JSON.stringify(videosFicha);
+    tiquesVideos = {};
+    videosFicha.lista.forEach((v) => PASSOS_VIDEO.forEach(([t]) => { tiquesVideos[`${t}:${v.n}`] = feitoExtra(t, x, v); }));
+    tiquesAntes = { ...tiquesVideos };
+  }
+
+  function montarVideos({ janela, cartoes, bloco, grupos, mudou }) {
+    const secao = cartoes.previousElementSibling; /* o título "Entrega" */
+    const v1 = document.createElement("div");
+    v1.className = "video-bloco";
+    v1.innerHTML = `<div class="video-topo"><b>vídeo 1</b></div>`;
+    cartoes.before(v1);
+    v1.appendChild(cartoes);
+    /* cartões de gravação e edição do Vídeo 1: só aparecem quando há mais de um vídeo */
+    const cartoesV1 = [0, 1].map((i) => {
+      const k = document.createElement("div");
+      k.className = "entrega-cartao";
+      k.innerHTML = `<div class="entrega-titulo">${P.ic(PASSOS_VIDEO[i][4], "ic-p")}${PASSOS_VIDEO[i][2]}</div>`;
+      return k;
+    });
+    cartoes.prepend(...cartoesV1);
+    const outros = document.createElement("div");
+    outros.className = "videos-outros";
+    v1.after(outros);
+
+    const desenharVideos = () => {
+      const varios = videosFicha.lista.length > 0;
+      if (secao && secao.classList.contains("form-secao")) secao.textContent = varios ? "Vídeos" : "Entrega";
+      v1.classList.toggle("sozinho", !varios);
+      cartoesV1.forEach((k, i) => {
+        k.hidden = !varios;
+        if (varios) { grupos[i].dataset.entrega = "1"; k.appendChild(grupos[i]); } else delete grupos[i].dataset.entrega;
+      });
+      if (!varios) bloco.prepend(grupos[0], grupos[1]);
+      outros.innerHTML = videosFicha.lista.map((v, i) => `<div class="video-bloco" data-n="${v.n}">
+          <div class="video-topo"><input type="text" value="${P.esc(P.videosCamp.nome(v, i))}" data-v="nome" aria-label="Nome do vídeo ${i + 2}"><button type="button" class="bt bt-icone" data-tirar-video aria-label="Tirar este vídeo" title="Tirar este vídeo">×</button></div>
+          <div class="entrega-cartoes">${PASSOS_VIDEO.map(([t, campo, nomeCampo, feito, icone]) => `<div class="entrega-cartao${t === "postar" ? " so-postagem" : ""}">
+            <div class="entrega-titulo">${P.ic(icone, "ic-p")}${nomeCampo}</div>
+            <div class="campo"><input type="date" value="${P.esc(String(v[campo] || "").slice(0, 10))}" data-v="${campo}" aria-label="${nomeCampo} do vídeo ${i + 2}"></div>
+            <label class="campo-check"><input type="checkbox" data-t="${t}"${tiquesVideos[`${t}:${v.n}`] ? " checked" : ""}> ${feito}</label>
+          </div>`).join("")}</div>
+        </div>`).join("") + `<button type="button" class="bt" data-mais-video>${P.ic("mais", "ic-p")}Outro vídeo</button>`;
+      mudou();
+    };
+    outros.addEventListener("input", (e) => {
+      const caixa = e.target.closest("[data-n]"), v = caixa && videosFicha.lista.find((y) => y.n === Number(caixa.dataset.n));
+      if (!v) return;
+      if (e.target.dataset.v) v[e.target.dataset.v] = e.target.dataset.v === "nome" ? e.target.value : e.target.value || null;
+      if (e.target.dataset.t) tiquesVideos[`${e.target.dataset.t}:${v.n}`] = e.target.checked;
+    });
+    outros.addEventListener("click", (e) => {
+      if (e.target.closest("[data-mais-video]")) {
+        const n = videosFicha.prox || 2;
+        /* o Vídeo 1 já entregue também já foi gravado e editado */
+        if (!videosFicha.lista.length && janela.elements._entregue.checked) { janela.elements._gravado.checked = true; janela.elements._editado.checked = true; }
+        videosFicha.lista.push({ n, nome: `vídeo ${videosFicha.lista.length + 2}`, dia_gravacao: null, dia_edicao: null, prazo: null, dia_postagem: null });
+        videosFicha.prox = n + 1;
+        const qtd = janela.elements.qtd;
+        if (qtd && P.num(qtd.value) < videosFicha.lista.length + 1) qtd.value = videosFicha.lista.length + 1;
+        return desenharVideos();
+      }
+      const tirar = e.target.closest("[data-tirar-video]");
+      if (tirar) {
+        const n = Number(tirar.closest("[data-n]").dataset.n), v = videosFicha.lista.find((y) => y.n === n);
+        const temAlgo = PASSOS_VIDEO.some(([t, campo]) => v[campo] || tiquesVideos[`${t}:${n}`]);
+        if (temAlgo && !confirm("Tirar este vídeo e as datas dele?")) return;
+        videosFicha.lista = videosFicha.lista.filter((y) => y.n !== n);
+        desenharVideos();
+      }
+    });
+    /* espera o resto da ficha ficar pronto para o primeiro desenho */
+    setTimeout(desenharVideos, 0);
+  }
+
+  async function salvarVideos(id) {
+    if (JSON.stringify(videosFicha) === videosAntes) return true;
+    if (!videosLidos) { P.toast("Não consegui ler os vídeos antes. Recarregue a página e tente de novo.", true); return false; }
+    const ok = await P.videosCamp.salvar(id, videosFicha);
+    if (ok) videosAntes = JSON.stringify(videosFicha);
+    return ok;
+  }
+  async function salvarTiquesVideos(id) {
+    for (const v of videosFicha.lista) for (const [t] of PASSOS_VIDEO) {
+      const k = `${t}:${v.n}`;
+      if (!!tiquesVideos[k] !== !!tiquesAntes[k]) await salvarTique(t, `${id}:v${v.n}`, !!tiquesVideos[k], true);
+    }
   }
 
   /* ---------- Várias postagens ----------
@@ -594,10 +726,12 @@
     }
   }
 
+  let videosLidos = false;
   async function carregar() {
     const lidas = await P.ler("campanhas", (q) => q.select("*"));
     camps = lidas || [];
     P.conferirCampos("campanhas", camps, CAMPOS);
+    videosLidos = await P.videosCamp.juntar(camps);
     await pagamentoDoFinanceiro();
     if (camps.length && !("etapa" in camps[0])) {
       P.avisar("campanhas-notion", "As campanhas ainda estão no formato antigo. Rode o banco.sql de novo no Supabase para ganhar as etapas e os campos do Notion.");
