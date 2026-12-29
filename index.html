@@ -35,9 +35,9 @@
     --wrap:1180px;
   }
   *,*::before,*::after{box-sizing:border-box}
-  html{scroll-behavior:smooth;scroll-padding-top:calc(var(--header-h) + 12px);-webkit-text-size-adjust:100%;overflow-x:hidden}
+  html{scroll-behavior:smooth;scroll-padding-top:calc(var(--header-h) + 12px);-webkit-text-size-adjust:100%;overflow-x:hidden;overflow-x:clip}
   body{
-    margin:0;color:var(--ink);font-family:"Poppins",system-ui,sans-serif;font-size:16px;line-height:1.65;overflow-x:hidden;
+    margin:0;color:var(--ink);font-family:"Poppins",system-ui,sans-serif;font-size:16px;line-height:1.65;overflow-x:hidden;overflow-x:clip;
     background-color:var(--bg);
     background-image:linear-gradient(rgba(0,0,0,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.045) 1px,transparent 1px);
     background-size:34px 34px;
@@ -893,6 +893,14 @@
   .dif li{padding:9px 18px;border-radius:999px;border:1px solid #3d3d3d;font-size:.9rem}
   /* Pacote estratégico: bloco de destaque, com tema da temporada (natal ou black) */
   .estrategico{--bg:#0f3a2c;--bg2:#0b2a20;--ac:#d7263d;--ouro:#f2c14e;--tx:#f7efe2;position:relative;margin-top:70px;padding:clamp(34px,5vw,60px);border-radius:40px;color:var(--tx);background:radial-gradient(90% 70% at 85% 0,rgba(242,193,78,.16),transparent 60%),linear-gradient(160deg,var(--bg),var(--bg2));box-shadow:0 40px 70px -36px rgba(0,0,0,.6)}
+  .estrategico[data-tema="verao"]{--bg:#0b6e8a;--bg2:#06485c;--ac:#ff7a3d;--ouro:#ffd23f;--tx:#fff8ea}
+  .estrategico[data-tema="verao"] .est-selo{color:#3a1a00}
+  .estrategico[data-tema="verao"] .etapa-n{color:#3a1a00}
+  .estrategico[data-tema="verao"] .etapa small{color:#c2410c}
+  .est-preco{margin:30px 0 0;text-align:center;display:grid;gap:2px}
+  .est-preco[hidden]{display:none}
+  .est-preco span{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(247,239,226,.75)}
+  .est-preco strong{font-family:"Anton",Impact,sans-serif;font-weight:400;font-size:clamp(2.4rem,5vw,3.4rem);line-height:1;color:var(--ouro)}
   .estrategico[data-tema="black"]{--bg:#151515;--bg2:#000;--ac:#f2c14e;--ouro:#f2c14e}
   .estrategico::before{content:"";position:absolute;inset:10px;border-radius:32px;border:1px dashed rgba(247,239,226,.22);pointer-events:none}
   .est-selo{position:absolute;top:-17px;left:50%;transform:translateX(-50%) rotate(-2deg);background:var(--ac);color:#fff;font-family:"Anton",Impact,sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:.95rem;padding:9px 24px;border-radius:999px;box-shadow:0 14px 24px -12px rgba(0,0,0,.6);white-space:nowrap}
@@ -1330,6 +1338,139 @@
   #numeros .plat-caixa .plataformas::-webkit-scrollbar-thumb{background:var(--pink);border-radius:999px}
   @supports not selector(::-webkit-scrollbar){#numeros .plat-caixa .plataformas{scrollbar-width:thin;scrollbar-color:var(--pink) #ececec}}
   @media (max-width:700px){.plat-caixa{padding:16px 14px 10px;border-radius:20px}#numeros .plat-caixa .plataforma{flex-basis:100%;width:100%}}
+  /* Calculadora de orçamento (dentro dos valores; some sozinha na /proposta, que não tem preço) */
+  .calc{position:relative;margin-top:30px;padding:34px 30px 30px;border-radius:28px;background:#fff;border:1px solid #d8d8d8}
+  .calc[hidden]{display:none}
+  .calc-eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0;font-family:"Anton",Impact,sans-serif;text-transform:uppercase;letter-spacing:.1em;font-size:.9rem;color:var(--pink-ink)}
+  .calc-eyebrow .spark{color:var(--pink);width:.9em;height:.9em}
+  .calc-titulo{font-family:"Anton",Impact,sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(1.7rem,3.4vw,2.4rem);line-height:1.05;margin:6px 0 26px}
+  .calc-titulo em{font-style:normal;color:var(--pink)}
+  .calc-corpo{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(300px,1fr);gap:30px;align-items:start}
+  .calc-passo{border:0;margin:0 0 26px;padding:0;min-width:0}
+  .calc-passo legend{display:flex;align-items:center;gap:10px;font-weight:600;font-size:1rem;margin-bottom:14px;padding:0}
+  .calc-passo legend b{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-family:"Anton",Impact,sans-serif;font-weight:400;font-size:.95rem}
+  .calc-sub{margin:16px 0 8px;font-size:.74rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gray)}
+  .calc-sub:first-child{margin-top:0}
+  .calc-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .calc-chip{font:500 .8rem "Poppins",sans-serif;padding:8px 14px;border-radius:999px;border:2px solid #e3e3e3;background:#fff;color:inherit;cursor:pointer;transition:border-color .2s,background .2s}
+  .calc-chip.on{border-color:var(--pink);background:#fdeaf4;color:var(--pink-ink);font-weight:600}
+  .calc-externa{margin-top:12px}
+  .calc-opcoes{display:grid;gap:10px}
+  .calc-pacotes{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .calc-tipos{grid-template-columns:repeat(auto-fit,minmax(138px,1fr))}
+  .calc-op{display:flex;flex-direction:column;border:2px solid #e3e3e3;border-radius:16px;background:#fff;transition:border-color .2s,background .2s}
+  .calc-op.on{border-color:var(--pink);background:#fdeaf4}
+  .calc-toggle{flex:1;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:inherit;background:none;border:0;padding:12px 14px;cursor:pointer;border-radius:14px}
+  .calc-toggle b{font-size:.9rem;font-weight:600;line-height:1.25}
+  .calc-toggle small{font-size:.74rem;color:var(--gray);line-height:1.45}
+  .calc-toggle strong{margin-top:6px;font-family:"Anton",Impact,sans-serif;font-weight:400;font-size:1.3rem;color:var(--pink-ink);line-height:1}
+  .calc-toggle strong i{font-family:"Poppins",sans-serif;font-style:normal;font-weight:500;font-size:.7rem;color:var(--gray);margin-left:4px}
+  .calc-eh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:4px}
+  .calc-eh strong{margin:0;font-size:1.2rem;white-space:nowrap}
+  .calc-sw{position:relative;padding-right:14px}
+  .calc-qtd{display:flex;align-items:center;justify-content:space-between;margin:0 12px 12px;padding:4px;border-radius:999px;background:#fff;border:1px solid #e8b9d4}
+  .calc-qtd[hidden]{display:none}
+  .calc-qtd button{width:28px;height:28px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-size:1rem;line-height:1;cursor:pointer}
+  .calc-qtd button:disabled{opacity:.3;cursor:default}
+  .calc-qtd output{font-weight:600;font-size:.85rem}
+  .calc-extras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .calc.so-zap .calc-passo:not(:first-child),.calc.so-zap .calc-externa{display:none}
+  .calc-resumo{position:sticky;top:92px;max-height:calc(100vh - 112px);overflow:auto;padding:24px 22px 22px;border-radius:22px;background:var(--ink);color:#fff}
+  .calc-resumo-tag{margin:0 0 12px;font-family:"Anton",Impact,sans-serif;text-transform:uppercase;letter-spacing:.1em;font-size:.9rem;color:#ff6fbd}
+  .calc-linhas{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .calc-linhas:empty{display:none}
+  .calc-linhas li{display:flex;justify-content:space-between;gap:12px;font-size:.84rem;line-height:1.35;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.14)}
+  .calc-linhas li small{display:block;font-size:.72rem;color:#ff9fd1}
+  .calc-linhas li span:last-child{white-space:nowrap;font-weight:600}
+  .calc-linhas li.calc-subtotal{color:rgba(255,255,255,.7)}
+  .calc-total{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:16px 0 18px}
+  .calc-total span{font-size:.8rem;color:rgba(255,255,255,.75)}
+  .calc-total strong{font-family:"Anton",Impact,sans-serif;font-weight:400;font-size:2.6rem;line-height:1;color:var(--pink)}
+  .calc-total strong.consulta{font-size:1.7rem}
+  .calc-total strong.pop{animation:calcpop .35s}
+  @keyframes calcpop{40%{transform:scale(1.07)}}
+  .calc-consulta{margin:-4px 0 16px;font-size:.84rem;line-height:1.5;color:rgba(255,255,255,.85)}
+  .calc-btn{width:100%;justify-content:center}
+  .calc-inc{margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.18)}
+  .calc-inc[hidden]{display:none}
+  .calc-inc-tag{margin:0 0 8px;font-size:.74rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#ff9fd1}
+  .calc-inc ul{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:4px}
+  .calc-inc li{font-size:.82rem;padding-left:16px;position:relative}
+  .calc-inc li::before{content:"✦";position:absolute;left:0;color:var(--pink);font-size:.7rem;top:.15em}
+  .calc-porque{margin:0;font-size:.78rem;line-height:1.55;color:rgba(255,255,255,.8)}
+  .calc-obs{margin:14px 0 0;font-size:.74rem;line-height:1.65;color:rgba(255,255,255,.7)}
+  .calc-obs b{color:#fff;font-weight:600}
+  .calc-obs[hidden]{display:none}
+  @media (max-width:1060px){.calc-corpo{grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr)}}
+  @media (max-width:860px){
+    .calc{padding:26px 16px 18px;border-radius:22px}
+    .calc-corpo{grid-template-columns:1fr}
+    .calc-tipos{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .calc-resumo{position:static;max-height:none}
+  }
+  @media (max-width:560px){.calc-extras{grid-template-columns:1fr}.calc-pacotes{grid-template-columns:repeat(3,minmax(0,1fr))}.calc-pacotes .calc-toggle{padding:10px}.calc-pacotes strong{font-size:1.1rem}}
+
+  /* ===== Valores v2: abas UGC | Influencer | TikTok, calculadora passo a passo, pacotes em faixa escura ===== */
+  .vtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px;margin:30px 0 14px;background:#fff;border:1px solid #e3e3e3;border-radius:24px}
+  .vtabs button{display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;color:var(--ink);background:none;border:0;border-radius:18px;padding:14px 10px;cursor:pointer;transition:background .2s,color .2s}
+  .vtabs button b{font-family:"Anton",Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.03em;font-size:clamp(1.15rem,2.4vw,1.6rem);line-height:1.1}
+  .vtabs button small{font-size:.78rem;color:var(--gray);line-height:1.3}
+  .vtabs button:hover{background:#faf3f7}
+  .vtabs button.on{background:var(--pink);color:#fff;box-shadow:0 12px 22px -14px rgba(224,33,143,.9)}
+  .vtabs button.on small{color:rgba(255,255,255,.88)}
+  .vtab-desc{margin:0 auto 34px;max-width:760px;text-align:center;font-size:.95rem;line-height:1.6;color:var(--gray)}
+  .vtab-painel:not(.on){display:none}
+  .vtab-painel.on{animation:vtabIn .35s ease}
+  @keyframes vtabIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  html.proposta #valores .wrap > .vtab-painel{display:contents!important}
+  html.proposta #valores .vtab-painel > *{display:none}
+  html.proposta #valores .vtab-painel > #insta,html.proposta #valores .vtab-painel > #ttPainel{display:block}
+  .calc{margin-top:0}
+  /* passo a passo */
+  .calc .calc-corpo{grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr)}
+  .calc .calc-passo{display:none;margin:0}
+  .calc .calc-passo.on{display:block}
+  .calc-prog{display:flex;align-items:center;margin:0 0 26px}
+  .calc-prog button{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;cursor:pointer;font:500 .78rem "Poppins",sans-serif;color:#9a9a9a;position:relative;padding:0}
+  .calc-prog button::before{content:"";position:absolute;top:15px;left:-50%;width:100%;height:3px;background:#e3e3e3;z-index:0}
+  .calc-prog button:first-child::before{display:none}
+  .calc-prog button i{position:relative;z-index:1;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#e3e3e3;color:#777;font:400 1rem "Anton",Impact,sans-serif;font-style:normal}
+  .calc-prog button.feito i,.calc-prog button.on i{background:var(--pink);color:#fff}
+  .calc-prog button.feito::before,.calc-prog button.on::before{background:var(--pink)}
+  .calc-prog button.on{color:var(--ink);font-weight:600}
+  .calc-nav{display:flex;justify-content:space-between;gap:12px;margin-top:26px}
+  .calc-nav button{font:600 .95rem "Poppins",sans-serif;border-radius:999px;padding:13px 28px;cursor:pointer;border:2px solid var(--ink);background:#fff;color:var(--ink)}
+  .calc-nav button.prox{background:var(--ink);color:#fff;margin-left:auto}
+  .calc-nav button[hidden]{display:none}
+  .calc .calc-passo legend{font-size:1.35rem;margin-bottom:18px}
+  .calc .calc-chip{font-size:.95rem;padding:12px 20px}
+  .calc .calc-toggle b{font-size:1rem}
+  .calc .calc-toggle strong{font-size:1.5rem}
+  .calc-pacband .calc-toggle strong{font-size:1.9rem}
+  /* pacotes em faixa escura */
+  .calc-pacband{position:relative;margin-top:26px;padding:22px 20px 20px;border-radius:24px;color:#fff;background:linear-gradient(150deg,#1b1b1b,#000)}
+  .calc-pacband-topo{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 14px;margin:0 4px 16px}
+  .calc-pacband-topo b{font-family:"Anton",Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.04em;font-size:1.3rem;color:#fff}
+  .calc-pacband-topo span{font-size:.78rem;color:#ff9fd1;letter-spacing:.06em;text-transform:uppercase}
+  .calc-pacband .calc-pacotes{gap:12px}
+  .calc-pacband .calc-op{position:relative;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16);color:#fff}
+  .calc-pacband .calc-op.on{background:var(--pink);border-color:var(--pink)}
+  .calc-pacband .calc-toggle small{color:rgba(255,255,255,.72)}
+  .calc-pacband .calc-toggle strong{color:#fff}
+  .calc-pacband .calc-toggle s{display:block;margin-top:8px;font-size:.78rem;color:rgba(255,255,255,.55)}
+  .calc-pacband .calc-toggle s + strong{margin-top:0}
+  .calc-pacband .calc-toggle em{display:inline-block;margin-top:8px;font-style:normal;font-size:.72rem;font-weight:600;padding:4px 10px;border-radius:999px;background:rgba(255,63,164,.25);color:#ff9fd1;align-self:flex-start}
+  .calc-pacband .calc-op.on .calc-toggle em{background:#fff;color:var(--pink-ink)}
+  .calc-pacband .calc-op.on .calc-toggle s{color:rgba(255,255,255,.8)}
+  .calc-pacband .calc-op.on .calc-toggle small{color:rgba(255,255,255,.92)}
+  .calc-selo{position:absolute;top:-11px;right:12px;padding:3px 11px;border-radius:999px;background:#fff;color:var(--ink);font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 6px 12px -6px rgba(0,0,0,.5)}
+  @media (max-width:860px){.calc .calc-corpo{grid-template-columns:1fr}.vtabs button small{display:none}}
+  @media (max-width:560px){
+    .calc-pacband .calc-pacotes{grid-template-columns:1fr;gap:16px}
+    .calc-pacband .calc-toggle{padding:14px 16px}
+    .calc-pacband .calc-toggle strong{font-size:1.7rem}
+  }
+
   /* Pílula de vidro escuro com o tipo do vídeo, no topo da capa */
 .vid-pill{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:2;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:"Poppins",sans-serif;font-size:.72rem;font-weight:500;line-height:1.2;padding:6px 13px;border-radius:999px;color:#fff;background:rgba(15,15,15,.45);border:1px solid rgba(255,255,255,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:none}
 .vid-pill i{font-style:normal;color:#ff6fbd;margin-right:6px}
@@ -1603,24 +1744,39 @@
         <p class="eyebrow">Valores</p>
         <h2 class="title" id="valores-title">Investimento <span class="rosa">por formato</span></h2>
       </div>
-      <div class="area area-ugc reveal">
-        <span class="area-num" aria-hidden="true">01</span>
-        <div><p class="area-eyebrow">Vídeos para a sua marca</p><h3 class="area-titulo">UGC</h3></div>
-        <p class="area-desc">Roteiro, gravação, edição e finalização feitos por mim, para a sua marca usar nas redes sociais, no site ou em tráfego pago.</p>
+      <div class="vtabs reveal" role="tablist" aria-label="Tipo de serviço">
+        <button type="button" role="tab" data-v="ugc"><b>UGC</b><small>Vídeos para a sua marca</small></button>
+        <button type="button" role="tab" data-v="influ"><b>Influencer digital</b><small>Instagram</small></button>
+        <button type="button" role="tab" data-v="tt"><b>TikTok Shop</b><small>Vídeos nativos</small></button>
       </div>
-      <h3 class="subhead reveal">Pacotes de vídeo</h3>
-      <div class="pacotes" id="pacotes"></div>
+      <p class="vtab-desc" id="vtabDesc"></p>
+      <div class="vtab-painel on" data-v="ugc" data-desc="Roteiro, gravação, edição e finalização feitos por mim, para a sua marca usar nas redes sociais, no site ou em tráfego pago.">
+            <section class="calc reveal" id="calc" aria-labelledby="calc-titulo" hidden>
+        <p class="calc-eyebrow"><span class="spark" aria-hidden="true"></span>Monte o seu orçamento</p>
+        <h3 class="calc-titulo" id="calc-titulo">Escolha e veja o <em>valor na hora</em></h3>
+        <div class="calc-corpo">
+          <div class="calc-passos">
+            <fieldset class="calc-passo">
+              <legend><b>1</b>Qual o nicho da marca?</legend>
+              <div class="calc-chips" id="calcNicho"></div>
+            </fieldset>
+            <fieldset class="calc-passo"><legend><b>2</b>O que a sua marca precisa?</legend><div id="calcBase"></div></fieldset>
+            <fieldset class="calc-passo"><legend><b>3</b>Deseja adicionar extras?</legend><div class="calc-extras" id="calcExtras"></div></fieldset>
+          </div>
+          <aside class="calc-resumo" aria-live="polite">
+            <p class="calc-resumo-tag">Seu orçamento</p>
+            <ul class="calc-linhas" id="calcLinhas"></ul>
+            <div class="calc-total"><span id="calcTotalRot">Total estimado</span><strong id="calcTotal">R$ 0</strong></div>
+            <p class="calc-consulta" id="calcConsulta" hidden></p>
+            <a class="btn calc-btn" id="calcZap" href="https://wa.me/5516997478134" target="_blank" rel="noopener"><span class="spark" aria-hidden="true"></span><span id="calcZapTxt">Enviar no WhatsApp</span></a>
+            <div class="calc-inc" id="calcInc"></div>
+            <p class="calc-obs" id="calcObs"></p>
+          </aside>
+        </div>
+      </section>
       <div class="valores-duas">
         <div class="folha reveal"><h4>Todos os pacotes incluem</h4><ul class="lista-spark" id="valoresInclui"></ul></div>
         <div class="folha reveal"><h4>Observações</h4><ul class="lista-spark" id="valoresObs"></ul></div>
-      </div>
-      <h3 class="subhead reveal">Unitário</h3>
-      <div class="unitarios" id="unitarios"></div>
-      <div class="extras-aba reveal">
-        <p class="extras-tag"><span class="spark" aria-hidden="true"></span>Extras</p>
-        <p class="extras-sub">Para turbinar qualquer um dos pacotes ou vídeos acima.</p>
-        <div class="extras-lista" id="extras"></div>
-        <p class="extras-nota" id="extrasNota" hidden></p>
       </div>
       <section class="estrategico reveal" id="estrategico" data-tema="natal" aria-labelledby="estrategico-titulo">
         <span class="est-selo" id="estSelo"></span>
@@ -1631,13 +1787,11 @@
         </div>
         <div class="funil" id="funil"></div>
         <p class="funil-nota" id="funilNota"></p>
+        <p class="est-preco" id="estPreco" hidden><span>Valor da campanha completa</span><strong id="estPrecoValor"></strong></p>
         <a class="btn est-btn" href="https://wa.me/5516997478134" target="_blank" rel="noopener"><span class="spark" aria-hidden="true"></span>Quero esse pacote</a>
       </section>
-      <div class="area area-influ reveal">
-        <span class="area-num" aria-hidden="true">02</span>
-        <div><p class="area-eyebrow">Instagram</p><h3 class="area-titulo">Influencer digital <span class="area-logo" role="img" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="igGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".3" stop-color="#fa7e1e"/><stop offset=".55" stop-color="#d62976"/><stop offset=".8" stop-color="#962fbf"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect width="24" height="24" rx="6.5" fill="var(--pink)"/><g fill="none" stroke="#fff" stroke-width="1.9"><rect x="5" y="5" width="14" height="14" rx="4.2"/><circle cx="12" cy="12" r="3.4"/></g><circle cx="16.6" cy="7.4" r="1.1" fill="#fff"/></svg></span></h3></div>
-        <p class="area-desc">Conteúdo publicado no meu Instagram, em colaboração com a marca, para compartilharmos o engajamento e a audiência.</p>
       </div>
+      <div class="vtab-painel" data-v="influ" data-desc="Conteúdo publicado no meu Instagram, em colaboração com a marca, para compartilharmos o engajamento e a audiência.">
       <section class="insta reveal" id="insta" aria-labelledby="insta-titulo">
         <div class="insta-topo"><p class="insta-eyebrow" id="insta-titulo"><span class="spark" aria-hidden="true"></span>Meu Instagram</p><a class="insta-pilula" href="https://www.instagram.com/monicamasso/" target="_blank" rel="noopener">@monicamasso</a><span class="insta-data" id="instaData"></span></div>
         <div class="insta-num" id="instaNum"></div>
@@ -1657,11 +1811,8 @@
         </div>
         <div class="folha influ-regras reveal"><h4>Como funciona</h4><ul class="lista-spark" id="influObs"></ul></div>
       </div>
-      <div class="area area-tt reveal">
-        <span class="area-num" aria-hidden="true">03</span>
-        <div><p class="area-eyebrow">TikTok</p><h3 class="area-titulo">TikTok Shop <span class="area-logo" role="img" aria-label="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M19.6 6.7a4.7 4.7 0 0 1-3.7-4.2V2h-3.4v13.4a2.8 2.8 0 1 1-2-2.7V9.2a6.2 6.2 0 1 0 5.4 6.2V9a8 8 0 0 0 4.7 1.5V7.1a4.7 4.7 0 0 1-1-.4z"/></svg></span></h3></div>
-        <p class="area-desc">Vídeos nativos no meu TikTok Shop, com comissão sobre as vendas.</p>
       </div>
+      <div class="vtab-painel" data-v="tt" data-desc="Vídeos nativos no meu TikTok Shop, com comissão sobre as vendas.">
       <div class="influ-bloco tt-bloco">
         <div class="influ-esq">
           <div class="influ-lista reveal" id="ttTarifa"></div>
@@ -1684,9 +1835,7 @@
         </div>
         <p class="insta-rodape" id="ttNota"></p>
       </section>
-    </div>
-  </section>
-  <!-- ===================== 6. NÚMEROS E DEPOIMENTOS ===================== -->
+      </div>$1ÚMEROS E DEPOIMENTOS ===================== -->
   <section id="numeros" data-mark="NÚMEROS" aria-labelledby="numeros-title">
     <div class="glow lime" style="width:380px;height:380px;top:0;left:-160px"></div>
     <div class="wrap">
@@ -2184,11 +2333,13 @@ const VALORES = {
     { nome: "Ultra", videos: "4 vídeos", preco: "R$ 1.280" }
   ],
   inclui: ["Roteiro personalizado e otimizado para conversão", "Gravação em alta qualidade (4K) e edição dinâmica, para gerar engajamento nas redes sociais", "Uso da minha imagem em tráfego pago por 3 meses e vitalício em redes sociais"],
-  obs: ["Prazo de entrega de 10 dias úteis", "Pagamento de 50% no contrato e 50% na entrega dos conteúdos", "Para vídeos sazonais (com namorado, mãe ou kids), consultar valores"],
+  obs: ["Prazo de entrega de 10 dias úteis", "Pagamento de 50% no contrato e 50% na entrega dos conteúdos"],
   unitario: [
-    { nome: "Vídeo ADS", detalhe: "até 20 segundos", preco: "R$ 310", itens: ["Até 20 segundos", "Sem legenda", "Edição básica"] },
-    { nome: "Vídeo Criativo", detalhe: "até 90 segundos", preco: "R$ 400", itens: ["Até 90 segundos", "Legenda criativa", "Efeitos sonoros", "Edição pro"] },
-    { nome: "Carrossel Criativo", detalhe: "5 telas", preco: "R$ 290", itens: ["5 telas"] }
+    { nome: "Vídeo ADS", detalhe: "até 20 segundos", preco: "R$ 310", plural: "Vídeos ADS", porque: "Formato objetivo, voltado a anúncios. É a opção de menor investimento entre os vídeos.", itens: ["Até 20 segundos", "Sem legenda", "Edição básica"] },
+    { nome: "Vídeo Criativo", detalhe: "até 90 segundos", preco: "R$ 400", plural: "Vídeos Criativos", porque: "Exige mais produção na gravação e na edição, o que justifica a diferença de valor em relação ao ADS.", itens: ["Até 90 segundos", "Legenda criativa", "Efeitos sonoros", "Edição pro"] },
+    { nome: "Carrossel Criativo", detalhe: "5 telas", preco: "R$ 290", plural: "Carrosséis Criativos", porque: "", itens: ["5 telas"] },
+    { nome: "Vídeo YouTube (longa duração)", detalhe: "formato longo", preco: "R$ 800", aPartir: true, plural: "Vídeos YouTube (longa duração)", semNicho: true, porque: "", itens: ["Formato de longa duração", "Gravação e edição", "Para o canal da marca"] },
+    { nome: "Diária de gravação", detalhe: "até 10 vídeos", preco: "R$ 3.000", aPartir: true, consulta: true, plural: "Diárias de gravação", semNicho: true, porque: "", itens: ["Um dia inteiro de gravação", "Até 10 vídeos produzidos"] }
   ],
   diferenca: [
     { nome: "Vídeo ADS", itens: ["Até 20 segundos", "Sem legenda", "Edição básica"] },
@@ -2200,26 +2351,29 @@ const VALORES = {
     { etapa: "Fundo de funil", tempo: "40 a 60 segundos", texto: "Produto específico como solução direta para uma dor pontual. Conteúdo que conecta especificações à experiência de uso, impulsionando a decisão de compra." }
   ],
   /* TEMPORADA: troque "natal" por "black" para mudar o visual e os textos do pacote estratégico. */
-  temporada: "natal",
+  temporada: "verao",
   temas: {
+    verao: { selo: "Especial de Verão", titulo: "Campanha de", tema: "Verão", preco: "R$ 800", lead: "As três etapas do funil em uma só gravação, com condição especial de temporada. Menos produção, mais conteúdo para a sua campanha de verão." },
     natal: { selo: "Especial de Natal", titulo: "Campanha de", tema: "Natal", lead: "As três etapas do funil em uma só gravação, com condição especial de temporada. Menos produção, mais conteúdo para a sua campanha de fim de ano." },
     black: { selo: "Especial Black Friday", titulo: "Campanha de", tema: "Black Friday", lead: "As três etapas do funil em uma só gravação, com condição especial de temporada. Menos produção, mais conteúdo para vender na Black Friday." }
   },
   funilNota: "Nesta campanha, as três etapas do funil são gravadas no mesmo momento, com o mesmo cenário e figurino, garantindo consistência visual e otimização de produção. Os conteúdos são pensados estrategicamente para cada fase do funil, respeitando o tempo ideal de cada formato e podendo incluir a participação de casal ou família, de acordo com a ocasião sazonal da campanha.",
   extras: [
-    { nome: "Urgência", preco: "R$ 100", nota: "", texto: "Entrega em até 3 dias úteis, em vez do prazo padrão de 10 dias úteis." },
-    { nome: "Hook (gancho)", preco: "R$ 40", nota: "cada", texto: "Abertura extra para os primeiros segundos do vídeo, para você testar ganchos diferentes. Segue a mesma cena e a mesma edição do vídeo base; edições diferenciadas (como reação) têm valor adicional." },
-    { nome: "CTA (final)", preco: "R$ 30", nota: "cada", texto: "Chamada final para ação, no fim do vídeo. Segue a mesma cena e a mesma edição do vídeo base; edições diferenciadas têm valor adicional." },
-    { nome: "Versão horizontal", preco: "R$ 200", nota: "", texto: "O mesmo vídeo no formato horizontal, seguindo o roteiro do original. Se for outro roteiro, é cobrado como um novo vídeo." },
-    { nome: "Vídeos crus", preco: "R$ 100", nota: "", texto: "O material bruto, sem edição final. Precisa de edição básica para ser compartilhado, com ajuste de áudio e cortes de início e fim." },
-    { nome: "Adicional de 3 meses de ADS", preco: "R$ 100", nota: "", texto: "Mais 3 meses de uso da minha imagem em tráfego pago, além do período incluso no pacote." },
-    { nome: "Vídeo para YouTube", preco: "R$ 1.200", nota: "", texto: "Vídeo de até 5 minutos para o canal da marca, com roteiro, gravação e edição." },
-    { nome: "Montagem de cenário", preco: "R$ 250", nota: "", texto: "Quando o vídeo pede um cenário montado. Itens que precisem ser comprados são cobrados à parte." },
-    { nome: "Diária de gravação", preco: "R$ 3.000", nota: "", texto: "Um dia inteiro de gravação, com até 10 vídeos produzidos." },
-    { nome: "Taxa de assistente", preco: "R$ 300", nota: "", texto: "Assistente na produção, para gravar mais vídeos em gravações externas ou diárias." },
-    { nome: "Deslocamento / diária", preco: "R$ 500", nota: "", texto: "Cobrado nas gravações externas, dentro de Ribeirão Preto-SP." }
+    { nome: "Hook (gancho)", preco: "R$ 40", nota: "cada", texto: "Abertura alternativa para os primeiros segundos do vídeo, para testar ganchos diferentes. Mantém a mesma cena e a mesma edição do vídeo base; edições diferenciadas (como reação) têm valor adicional (consulte opções)." },
+    { nome: "CTA (final)", preco: "R$ 30", nota: "cada", texto: "Chamada final alternativa, gravada na mesma cena e no mesmo local do vídeo base, com outra fala. Mantém a mesma edição; edições diferenciadas têm valor adicional." },
+    { nome: "Adicional de 3 meses de ADS", preco: "R$ 100", nota: "", texto: "Mais 3 meses de uso da imagem em tráfego pago, além do período incluso no pacote." },
+    { nome: "Montagem de cenário", preco: "R$ 250", nota: "", texto: "Para vídeos que exigem cenário montado. Itens que precisem ser adquiridos são cobrados à parte." },
+    { nome: "Taxa de urgência (fast track)", preco: "30%", nota: "", texto: "Entrega em até 3 dias úteis, em vez do prazo padrão de 10 dias úteis." },
+    { nome: "Exclusividade de categoria (30 dias)", preco: "50%", nota: "", texto: "Durante 30 dias, não realizo conteúdo para outras marcas da mesma categoria." },
+    { nome: "Material Bruto (raw footage)", preco: "20%", nota: "", texto: "Entrega do material sem edição final, apenas com ajuste básico de áudio e cortes de início e fim." }
   ],
   extrasNota: "",
+  /* VALOR PROVISÓRIO (exemplo): troque pelo valor real do adicional de gastronomia e haircare, por vídeo. */
+  adicionalNicho: { nome: "Adicional de nicho", preco: "R$ 60", nichos: ["Alimentos e bebidas", "Haircare"] },
+  /* Gravação externa: percentual sobre o valor. */
+  externa: { nome: "Gravação externa", preco: "40%", texto: "Marque se o vídeo for gravado fora do meu espaço de gravação, como: academia, loja física, piscina, etc." },
+  /* Casal e Kids/família: valor somado em cada vídeo (casal: vídeo criativo unitário de R$ 800). */
+  nichosPreco: [{ nome: "Casal", preco: "R$ 400" }, { nome: "Kids e família", preco: "R$ 200" }],
   influ: [
     { nome: "Stories", preco: "R$ 100", detalhe: "sequência mínima de 2 telas" },
     { nome: "Vídeo Reels", preco: "R$ 600", detalhe: "+ 1 sequência de stories de bônus" },
@@ -2646,12 +2800,8 @@ $("#cenariosLista").innerHTML = CENARIOS.filter((c) => c.foto).map((c) => `
   </figure>`).join("");
 
 const listaSpark = (arr) => arr.map((i) => `<li><span class="spark" aria-hidden="true"></span>${esc(i)}</li>`).join("");
-$("#pacotes").innerHTML = VALORES.pacotes.map((p) => `
-  <article class="pacote reveal"><span class="rot">${esc(p.nome)}</span><b class="num">${esc(p.videos)}</b><strong class="preco">${esc(p.preco)}</strong></article>`).join("");
 $("#valoresInclui").innerHTML = listaSpark(VALORES.inclui);
 $("#valoresObs").innerHTML = listaSpark(VALORES.obs);
-$("#unitarios").innerHTML = VALORES.unitario.map((u) => `
-  <article class="unitario reveal"><div class="un-topo"><b>${esc(u.nome)}</b><strong class="preco">${esc(u.preco)}</strong></div><ul>${u.itens.map((x) => `<li><span class="spark" aria-hidden="true"></span>${esc(x)}</li>`).join("")}</ul></article>`).join("");
 
 $("#funil").innerHTML = VALORES.funil.map((f, i) => `
   <article class="etapa reveal"><span class="etapa-n" aria-hidden="true">${i + 1}</span><h4>${esc(f.etapa)}</h4><small>${esc(f.tempo)}</small><p>${esc(f.texto)}</p></article>`).join("");
@@ -2660,10 +2810,159 @@ $("#funilNota").textContent = VALORES.funilNota;
   const tm = VALORES.temas[VALORES.temporada] || VALORES.temas.natal;
   const box = $("#estrategico"); box.dataset.tema = VALORES.temporada;
   $("#estSelo").textContent = tm.selo; $("#estTitulo").textContent = tm.titulo; $("#estTema").textContent = tm.tema; $("#estLead").textContent = tm.lead;
+  const pr = $("#estPreco"); if (tm.preco) { $("#estPrecoValor").textContent = tm.preco; pr.hidden = false; }
 })();
-$("#extras").innerHTML = VALORES.extras.map((x) => `
-  <div class="extra-linha"><div class="extra-card"><b>${esc(x.nome)}</b>${x.nota ? `<small>${esc(x.nota)}</small>` : ""}<strong class="preco">${esc(x.preco)}</strong></div><p>${esc(x.texto)}</p></div>`).join("");
-$("#extrasNota").textContent = VALORES.extrasNota;
+/* Calculadora de orçamento: lê os preços do próprio VALORES. Sem preço (página /proposta), ela fica escondida.
+   - Pacotes valem para Vídeo Criativo (2, 3 ou 4 vídeos); com 1 vídeo vale o preço unitário; acima de 4, é sob consulta.
+   - Casal e Kids/família somam um valor em cada vídeo (VALORES.nichosPreco); os pacotes mantêm o mesmo percentual de desconto.
+   - Adicional de nicho (gastronomia e haircare) soma um valor por vídeo.
+   - Percentuais (externa, urgência, etc.) incidem sobre o subtotal e são somados entre si. */
+(function () {
+  const box = $("#calc"); if (!box) return;
+  const num = (s) => { const n = parseInt(String(s).replace(/\D/g, ""), 10); return Number.isFinite(n) ? n : null; };
+  const reais = (n) => "R$ " + n.toLocaleString("pt-BR");
+  const WPP = "https://wa.me/5516997478134";
+  const TIPO_PACOTE = "Vídeo Criativo";
+  const tipos = VALORES.unitario.map((u) => ({ nome: u.nome, plural: u.plural || u.nome, detalhe: u.detalhe, preco: num(u.preco), aPartir: !!u.aPartir, consulta: !!u.consulta, itens: u.itens, porque: u.porque || "", nicho: !u.semNicho }));
+  const criativo = tipos.find((t) => t.nome === TIPO_PACOTE);
+  if (!criativo) return;
+  const pacotes = VALORES.pacotes.map((p) => ({ nome: p.nome, n: num(p.videos), preco: num(p.preco) })).sort((a, b) => a.n - b.n);
+  pacotes.forEach((p) => { p.ratio = p.preco / (criativo.preco * p.n); });
+  const MAX_PACOTE = pacotes[pacotes.length - 1].n;
+  const extras = VALORES.extras.map((x) => ({ id: "e-" + x.nome, nome: x.nome, cada: x.nota, texto: x.texto, valor: num(x.preco), pct: /%/.test(x.preco), qtd: !!x.nota }));
+  const ad = VALORES.adicionalNicho ? { nome: VALORES.adicionalNicho.nome, valor: num(VALORES.adicionalNicho.preco), nichos: VALORES.adicionalNicho.nichos } : null;
+  const ext = VALORES.externa ? { nome: VALORES.externa.nome, pct: num(VALORES.externa.preco), texto: VALORES.externa.texto } : null;
+  const somas = (VALORES.nichosPreco || []).map((x) => ({ nome: x.nome, valor: num(x.preco) }));
+  if ([...pacotes.map((p) => p.preco), ...tipos.map((t) => t.preco), ...extras.map((x) => x.valor), ...(ad ? [ad.valor] : []), ...(ext ? [ext.pct] : []), ...somas.map((s) => s.valor)].some((v) => v == null)) return;
+  box.hidden = false;
+
+  /* Nichos agrupados para ter menos botões */
+  const GRUPOS = ["Moda e acessórios", "Beleza e skincare", "Haircare", "Fitness e bem-estar", "Alimentos e bebidas", "Casa, achados e presentes", "Tecnologia e apps", "Casal", "Kids e família", "Viagem", "Pets e outros"];
+  const SO_WHATSAPP = "Viagem";
+  const OUTROS = ["Carrossel Criativo", "Vídeo YouTube (longa duração)", "Diária de gravação"];
+  const estado = { nicho: "", externa: false, tipo: TIPO_PACOTE, n: 1, extras: new Set(), qtd: {} };
+  const tipoAtual = () => tipos.find((t) => t.nome === estado.tipo);
+  const soma = () => { const s = somas.find((x) => x.nome === estado.nicho); return s ? s.valor : 0; };
+  const unitario = (t) => t.preco + (t.nicho ? soma() : 0);
+  const precoPacote = (p) => Math.round(p.ratio * unitario(criativo) * p.n);
+  const pacoteAtual = () => (estado.tipo === TIPO_PACOTE ? pacotes.find((p) => p.n === estado.n) : null);
+  const maxDe = (t) => (t.consulta ? 1 : t.nome === TIPO_PACOTE ? 20 : 10);
+  const q = (id) => estado.qtd[id] || 1;
+  const stepper = () => `<div class="calc-qtd" hidden><button type="button" data-d="-1" aria-label="Menos">−</button><output>1</output><button type="button" data-d="1" aria-label="Mais">+</button></div>`;
+  const rotuloExtra = (x) => (x.pct ? "+" + x.valor + "%" : reais(x.valor) + (x.cada ? `<i>${esc(x.cada)}</i>` : ""));
+
+  $("#calcNicho").innerHTML = GRUPOS.map((n) => `<button type="button" class="calc-chip" data-nicho="${esc(n)}" aria-pressed="false">${esc(n)}</button>`).join("");
+  const cartaoExterna = ext ? `<div class="calc-op" data-k="externa"><button type="button" class="calc-toggle calc-sw" role="switch" aria-checked="false"><span class="calc-eh"><b>${esc(ext.nome)}</b><strong>+${ext.pct}%</strong></span><small>${esc(ext.texto)}</small></button></div>` : "";
+  const cartaoTipo = (t, i) => `
+      <div class="calc-op" data-k="tipo" data-i="${i}"><button type="button" class="calc-toggle" aria-pressed="false"><b>${esc(t.nome)}</b><small>${esc(t.detalhe)}</small><strong></strong></button>${stepper()}</div>`;
+  $("#calcBase").innerHTML = `
+    <p class="calc-sub">Vídeos avulsos</p>
+    <div class="calc-opcoes calc-tipos">${tipos.map((t, i) => OUTROS.includes(t.nome) ? "" : cartaoTipo(t, i)).join("")}</div>
+    <p class="calc-sub">Outros tipos de conteúdo UGC</p>
+    <div class="calc-opcoes calc-tipos">${tipos.map((t, i) => OUTROS.includes(t.nome) ? cartaoTipo(t, i) : "").join("")}</div>
+    <div class="calc-pacband">
+      <div class="calc-pacband-topo"><b>Leve mais, pague menos</b><span>Pacotes de vídeos criativos</span></div>
+      <div class="calc-opcoes calc-pacotes">${pacotes.map((p, i) => `
+        <div class="calc-op" data-k="pac" data-n="${p.n}">${i === Math.floor(pacotes.length / 2) ? `<span class="calc-selo">Mais escolhido</span>` : ""}<button type="button" class="calc-toggle" aria-pressed="false"><b>${esc(p.nome)}</b><small>${p.n} vídeos criativos</small><s></s><strong></strong><em></em></button></div>`).join("")}</div>
+    </div>`;
+  $("#calcExtras").innerHTML = cartaoExterna + extras.map((x) => `
+    <div class="calc-op" data-k="extra" data-id="${esc(x.id)}"><button type="button" class="calc-toggle" aria-pressed="false"><span class="calc-eh"><b>${esc(x.nome)}</b><strong>${rotuloExtra(x)}</strong></span><small>${esc(x.texto)}</small></button>${x.qtd ? stepper() : ""}</div>`).join("");
+
+  const aplicaAd = (t) => !!ad && t.nicho && ad.nichos.includes(estado.nicho);
+  const calcular = () => {
+    const t = tipoAtual(), p = pacoteAtual(), n = estado.n, un = unitario(t);
+    const cheio = un * n, l = [];
+    const sub = [];
+    if (p) sub.push("Pacote " + p.nome + (cheio > precoPacote(p) ? " · economia de " + reais(cheio - precoPacote(p)) : ""));
+    if (t.nicho && soma()) sub.push(estado.nicho + " · " + reais(un) + " por vídeo");
+    l.push({ t: n + " " + (n > 1 ? t.plural : t.nome), sub: sub.join(" · "), v: p ? precoPacote(p) : cheio });
+    if (aplicaAd(t)) l.push({ t: ad.nome + " × " + n, sub: estado.nicho, v: ad.valor * n });
+    extras.filter((e) => !e.pct && estado.extras.has(e.id)).forEach((e) => { const k = e.qtd ? q(e.id) : 1; l.push({ t: e.nome + (e.qtd ? " × " + k : ""), sub: "", v: e.valor * k }); });
+    const subtotal = l.reduce((s, x) => s + x.v, 0), pct = [];
+    if (estado.externa && ext) pct.push({ t: ext.nome + " +" + ext.pct + "%", v: Math.round(subtotal * ext.pct / 100) });
+    extras.filter((e) => e.pct && estado.extras.has(e.id)).forEach((e) => pct.push({ t: e.nome + " +" + e.valor + "%", v: Math.round(subtotal * e.valor / 100) }));
+    return { l, pct, subtotal, total: subtotal + pct.reduce((s, x) => s + x.v, 0) };
+  };
+  const desenhar = () => {
+    const t = tipoAtual(), p = pacoteAtual(), n = estado.n;
+    const viagem = estado.nicho === SO_WHATSAPP, consulta = viagem || (estado.tipo === TIPO_PACOTE && n > MAX_PACOTE);
+    box.classList.toggle("so-zap", viagem);
+    box.querySelectorAll(".calc-chip").forEach((c) => { const on = c.dataset.nicho === estado.nicho; c.classList.toggle("on", on); c.setAttribute("aria-pressed", on); });
+    box.querySelectorAll(".calc-op").forEach((el) => {
+      const k = el.dataset.k; let on = false;
+      if (k === "pac") {
+        const pk = pacotes.find((x) => x.n === Number(el.dataset.n)), pv = precoPacote(pk), cheio = unitario(criativo) * pk.n;
+        on = !!p && p.n === pk.n;
+        el.querySelector("s").textContent = reais(cheio); el.querySelector("strong").textContent = reais(pv);
+        el.querySelector("em").textContent = "economize " + reais(cheio - pv);
+      }
+      else if (k === "tipo") { const tp = tipos[el.dataset.i]; on = tp.nome === estado.tipo; el.querySelector("strong").innerHTML = (tp.aPartir ? "<i>a partir de</i> " : "") + reais(unitario(tp)) + (tp.aPartir ? "" : "<i>cada</i>"); }
+      else if (k === "externa") on = estado.externa;
+      else on = estado.extras.has(el.dataset.id);
+      el.classList.toggle("on", on);
+      const bt = el.querySelector(".calc-toggle");
+      bt.setAttribute(k === "externa" ? "aria-checked" : "aria-pressed", on);
+      const qt = el.querySelector(".calc-qtd");
+      if (qt) {
+        const val = k === "tipo" ? n : q(el.dataset.id), max = k === "tipo" ? maxDe(t) : 10;
+        qt.hidden = !on; qt.querySelector("output").textContent = val;
+        qt.querySelector('[data-d="1"]').disabled = val >= max;
+        qt.querySelector('[data-d="-1"]').disabled = val <= 1;
+      }
+    });
+    const c = calcular(), total = $("#calcTotal"), rot = $("#calcTotalRot"), aviso = $("#calcConsulta"), zap = $("#calcZap"), linhasEl = $("#calcLinhas");
+    const todasLinhas = [...c.l, ...c.pct];
+    let msg;
+    if (viagem) {
+      linhasEl.innerHTML = ""; rot.textContent = "Viagem"; total.textContent = "Sob consulta"; total.className = "consulta";
+      aviso.hidden = false; aviso.textContent = "Vídeos de viagem têm valor sob consulta. Entre em contato pelo WhatsApp para montarmos o orçamento.";
+      $("#calcZapTxt").textContent = "Pedir orçamento de viagem";
+      msg = "Olá, Mônica! Vi o seu portfólio e gostaria de um orçamento para vídeo de viagem.";
+    } else if (t.consulta) {
+      linhasEl.innerHTML = `<li><span>${esc(t.nome)}<small>a partir de ${reais(t.preco)}</small></span><span>sob consulta</span></li>`;
+      rot.textContent = "Valor"; total.textContent = "Sob consulta"; total.className = "consulta";
+      aviso.hidden = false; aviso.textContent = "O valor da diária varia conforme o local, o roteiro e a edição. Entre em contato pelo WhatsApp para alinharmos os detalhes.";
+      $("#calcZapTxt").textContent = "Solicitar orçamento no WhatsApp";
+      msg = "Olá, Mônica! Gostaria de um orçamento para diária de gravação" + (estado.nicho ? " (nicho: " + estado.nicho + ")" : "") + ".";
+    } else if (consulta) {
+      linhasEl.innerHTML = todasLinhas.map((x) => `<li><span>${esc(x.t)}</span><span>sob consulta</span></li>`).join("");
+      rot.textContent = "Total"; total.textContent = "Sob consulta"; total.className = "consulta";
+      aviso.hidden = false; aviso.textContent = "Para mais de " + MAX_PACOTE + " vídeos criativos, o valor é combinado diretamente. Entre em contato pelo WhatsApp.";
+      $("#calcZapTxt").textContent = "Solicitar orçamento no WhatsApp";
+      msg = "Olá, Mônica! Gostaria de um orçamento de " + n + " vídeos criativos" + (estado.nicho ? " (nicho: " + estado.nicho + ")" : "") + ":\n" + todasLinhas.slice(1).map((x) => "• " + x.t).join("\n") + "\nPodemos conversar?";
+    } else {
+      const sub = c.pct.length ? `<li class="calc-subtotal"><span>Subtotal</span><span>${reais(c.subtotal)}</span></li>` : "";
+      linhasEl.innerHTML = c.l.map((x) => `<li><span>${esc(x.t)}${x.sub ? `<small>${esc(x.sub)}</small>` : ""}</span><span>${reais(x.v)}</span></li>`).join("") + sub + c.pct.map((x) => `<li><span>${esc(x.t)}</span><span>${reais(x.v)}</span></li>`).join("");
+      rot.textContent = t.aPartir ? "A partir de" : "Total estimado"; total.textContent = reais(c.total); total.className = ""; void total.offsetWidth; total.classList.add("pop");
+      aviso.hidden = true; $("#calcZapTxt").textContent = "Enviar no WhatsApp";
+      msg = "Olá, Mônica! Montei um orçamento no seu site:\n" + (estado.nicho ? "Nicho da marca: " + estado.nicho + "\n" : "") + todasLinhas.map((x) => "• " + x.t + ": " + reais(x.v)).join("\n") + "\n" + (t.aPartir ? "Total a partir de: " : "Total estimado: ") + reais(c.total) + "\nPodemos conversar?";
+    }
+    zap.href = WPP + "?text=" + encodeURIComponent(msg);
+    $("#calcInc").hidden = viagem;
+    $("#calcInc").innerHTML = `<p class="calc-inc-tag">O que está incluso: ${esc(t.nome)}</p><ul>${t.itens.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>${t.porque ? `<p class="calc-porque">${esc(t.porque)}</p>` : ""}`;
+    const urgente = estado.extras.has("e-Taxa de urgência (fast track)");
+    $("#calcObs").hidden = viagem || consulta;
+    $("#calcObs").innerHTML = `<b>Prazo de entrega:</b> ${urgente ? "até 3 dias úteis (taxa de urgência)" : "10 dias úteis"}<br><b>Pagamento:</b> 50% na contratação e 50% na entrega<br><b>Obs.:</b> este valor é uma estimativa, sujeito a alterações conforme o briefing`;
+  };
+  box.addEventListener("click", (ev) => {
+    const chip = ev.target.closest(".calc-chip");
+    if (chip) { estado.nicho = estado.nicho === chip.dataset.nicho ? "" : chip.dataset.nicho; return desenhar(); }
+    const op = ev.target.closest(".calc-op"); if (!op) return;
+    const k = op.dataset.k, passo = ev.target.closest("[data-d]");
+    if (passo) {
+      const d = Number(passo.dataset.d);
+      if (k === "tipo") estado.n = Math.max(1, Math.min(maxDe(tipoAtual()), estado.n + d));
+      else estado.qtd[op.dataset.id] = Math.max(1, Math.min(10, q(op.dataset.id) + d));
+    } else if (ev.target.closest(".calc-toggle")) {
+      if (k === "pac") { estado.tipo = TIPO_PACOTE; estado.n = Number(op.dataset.n); }
+      else if (k === "tipo") { estado.tipo = tipos[op.dataset.i].nome; estado.n = Math.min(estado.n, maxDe(tipoAtual())); }
+      else if (k === "externa") estado.externa = !estado.externa;
+      else { const id = op.dataset.id; estado.extras.has(id) ? estado.extras.delete(id) : estado.extras.add(id); }
+    } else return;
+    desenhar();
+  });
+  desenhar();
+})();
 
 (function () {
   const itens = VALORES.influ.filter((x) => x.nome !== "Pacote mensal"), mensal = VALORES.influ.find((x) => x.nome === "Pacote mensal");
@@ -2974,5 +3273,37 @@ $("#year").textContent = new Date().getFullYear();
 </script>
 <!-- Idiomas: PT (original), EN e ES. As traduções ficam em js/idiomas.js -->
 <script src="js/idiomas.js"></script>
+<script>
+/* Abas de valores (UGC | Influencer | TikTok) e calculadora passo a passo */
+(function () {
+  const tabs = [...document.querySelectorAll(".vtabs button")], paineis = [...document.querySelectorAll(".vtab-painel")], desc = document.querySelector("#vtabDesc");
+  const mostrar = (v) => {
+    tabs.forEach((b) => { const on = b.dataset.v === v; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
+    paineis.forEach((p) => { const on = p.dataset.v === v; p.classList.toggle("on", on); if (on && desc) desc.textContent = p.dataset.desc; });
+    document.querySelectorAll(".vtab-painel.on .reveal").forEach((el) => el.classList.add("in"));
+  };
+  tabs.forEach((b) => b.addEventListener("click", () => mostrar(b.dataset.v)));
+  if (tabs.length) mostrar("ugc");
+
+  const box = document.querySelector("#calc"); if (!box || box.hidden) return;
+  const passos = [...box.querySelectorAll(".calc-passo")], area = box.querySelector(".calc-passos");
+  const nomes = ["Nicho", "Conteúdo", "Extras"]; let atual = 0;
+  const prog = document.createElement("div"); prog.className = "calc-prog";
+  prog.innerHTML = nomes.map((n, i) => `<button type="button" data-p="${i}"><i>${i + 1}</i>${n}</button>`).join("");
+  const nav = document.createElement("div"); nav.className = "calc-nav";
+  nav.innerHTML = `<button type="button" class="volta" data-n="-1">Voltar</button><button type="button" class="prox" data-n="1">Continuar</button>`;
+  area.prepend(prog); area.append(nav);
+  const setPasso = (i) => {
+    atual = Math.max(0, Math.min(2, i));
+    passos.forEach((p, k) => p.classList.toggle("on", k === atual));
+    prog.querySelectorAll("button").forEach((b, k) => { b.classList.toggle("on", k === atual); b.classList.toggle("feito", k < atual); });
+    nav.querySelector(".volta").hidden = atual === 0;
+    nav.querySelector(".prox").hidden = atual === 2;
+  };
+  prog.addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (b) setPasso(+b.dataset.p); });
+  nav.addEventListener("click", (e) => { const b = e.target.closest("[data-n]"); if (b) { setPasso(atual + +b.dataset.n); box.scrollIntoView({ block: "start" }); } });
+  setPasso(0);
+})();
+</script>
 </body>
 </html>

@@ -29,6 +29,83 @@
   const I = lang === "en" ? 0 : 1;
 
   const D = {
+    /* abas de valores e calculadora de orçamento */
+    "Tipo de serviço": ["Service type", "Tipo de servicio"],
+    "Instagram": ["Instagram", "Instagram"],
+    "TikTok Shop": ["TikTok Shop", "TikTok Shop"],
+    "Vídeos nativos": ["Native videos", "Videos nativos"],
+    "Monte o seu orçamento": ["Build your quote", "Arma tu presupuesto"],
+    "Escolha e veja o": ["Choose and see the", "Elige y mira el"],
+    "valor na hora": ["price instantly", "valor al instante"],
+    "Qual o nicho da marca?": ["What is the brand's niche?", "¿Cuál es el nicho de la marca?"],
+    "O que a sua marca precisa?": ["What does your brand need?", "¿Qué necesita tu marca?"],
+    "Deseja adicionar extras?": ["Would you like to add extras?", "¿Quieres añadir extras?"],
+    "Nicho": ["Niche", "Nicho"],
+    "Conteúdo": ["Content", "Contenido"],
+    "Voltar": ["Back", "Volver"],
+    "Continuar": ["Continue", "Continuar"],
+    "Seu orçamento": ["Your quote", "Tu presupuesto"],
+    "Total estimado": ["Estimated total", "Total estimado"],
+    "Enviar no WhatsApp": ["Send on WhatsApp", "Enviar por WhatsApp"],
+    "Moda e acessórios": ["Fashion and accessories", "Moda y accesorios"],
+    "Beleza e skincare": ["Beauty and skincare", "Belleza y skincare"],
+    "Haircare": ["Haircare", "Haircare"],
+    "Fitness e bem-estar": ["Fitness and wellness", "Fitness y bienestar"],
+    "Casa, achados e presentes": ["Home, finds and gifts", "Casa, hallazgos y regalos"],
+    "Pets e outros": ["Pets and others", "Mascotas y otros"],
+    "Vídeos avulsos": ["Single videos", "Videos individuales"],
+    "Outros tipos de conteúdo UGC": ["Other types of UGC content", "Otros tipos de contenido UGC"],
+    "Leve mais, pague menos": ["Get more, pay less", "Lleva más, paga menos"],
+    "Pacotes de vídeos criativos": ["Creative video packages", "Paquetes de videos creativos"],
+    "Mais escolhido": ["Most popular", "Más elegido"],
+    "2 vídeos criativos": ["2 creative videos", "2 videos creativos"],
+    "3 vídeos criativos": ["3 creative videos", "3 videos creativos"],
+    "4 vídeos criativos": ["4 creative videos", "4 videos creativos"],
+    "Gravação externa": ["On-location recording", "Grabación externa"],
+    "Marque se o vídeo for gravado fora do meu espaço de gravação, como: academia, loja física, piscina, etc.": ["Select if the video is recorded outside my recording space, such as: gym, physical store, pool, etc.", "Marca si el video se graba fuera de mi espacio de grabación, como: gimnasio, tienda física, piscina, etc."],
+    "a partir de": ["from", "desde"],
+    "formato longo": ["long format", "formato largo"],
+    "até 20 segundos": ["up to 20 seconds", "hasta 20 segundos"],
+    "até 90 segundos": ["up to 90 seconds", "hasta 90 segundos"],
+    "até 10 vídeos": ["up to 10 videos", "hasta 10 videos"],
+    "Vídeo YouTube (longa duração)": ["YouTube video (long format)", "Video de YouTube (larga duración)"],
+    "Taxa de urgência (fast track)": ["Rush fee (fast track)", "Tarifa de urgencia (fast track)"],
+    "Exclusividade de categoria (30 dias)": ["Category exclusivity (30 days)", "Exclusividad de categoría (30 días)"],
+    "Material Bruto (raw footage)": ["Raw footage", "Material en bruto (raw footage)"],
+    "Abertura alternativa para os primeiros segundos do vídeo, para testar ganchos diferentes. Mantém a mesma cena e a mesma edição do vídeo base; edições diferenciadas (como reação) têm valor adicional (consulte opções).": ["Alternative opening for the first seconds of the video, to test different hooks. Keeps the same scene and edit as the base video; different edits (such as a reaction) cost extra (ask for options).", "Apertura alternativa para los primeros segundos del video, para probar distintos ganchos. Mantiene la misma escena y la misma edición del video base; las ediciones diferenciadas (como una reacción) tienen un valor adicional (consulta las opciones)."],
+    "Chamada final alternativa, gravada na mesma cena e no mesmo local do vídeo base, com outra fala. Mantém a mesma edição; edições diferenciadas têm valor adicional.": ["Alternative closing call to action, recorded in the same scene and location as the base video, with a different line. Keeps the same edit; different edits cost extra.", "Llamada final alternativa, grabada en la misma escena y el mismo lugar del video base, con otro texto. Mantiene la misma edición; las ediciones diferenciadas tienen un valor adicional."],
+    "Mais 3 meses de uso da imagem em tráfego pago, além do período incluso no pacote.": ["3 more months of image use in paid traffic, beyond the period included in the package.", "3 meses más de uso de la imagen en tráfico pago, además del período incluido en el paquete."],
+    "Para vídeos que exigem cenário montado. Itens que precisem ser adquiridos são cobrados à parte.": ["For videos that require a built set. Items that need to be purchased are charged separately.", "Para videos que requieren un escenario montado. Los artículos que haya que comprar se cobran aparte."],
+    "Durante 30 dias, não realizo conteúdo para outras marcas da mesma categoria.": ["For 30 days, I do not create content for other brands in the same category.", "Durante 30 días, no realizo contenido para otras marcas de la misma categoría."],
+    "Entrega do material sem edição final, apenas com ajuste básico de áudio e cortes de início e fim.": ["Delivery of the footage without final editing, only with basic audio adjustment and start and end trims.", "Entrega del material sin edición final, solo con ajuste básico de audio y cortes de inicio y final."],
+    "Formato de longa duração": ["Long-format video", "Formato de larga duración"],
+    "Gravação e edição": ["Recording and editing", "Grabación y edición"],
+    "Para o canal da marca": ["For the brand's channel", "Para el canal de la marca"],
+    "Um dia inteiro de gravação": ["A full day of recording", "Un día entero de grabación"],
+    "Até 10 vídeos produzidos": ["Up to 10 videos produced", "Hasta 10 videos producidos"],
+    "Formato objetivo, voltado a anúncios. É a opção de menor investimento entre os vídeos.": ["A straightforward format built for ads. It is the lowest-investment option among the videos.", "Formato directo, pensado para anuncios. Es la opción de menor inversión entre los videos."],
+    "Exige mais produção na gravação e na edição, o que justifica a diferença de valor em relação ao ADS.": ["Requires more production in recording and editing, which accounts for the price difference compared to ADS.", "Requiere más producción en la grabación y la edición, lo que justifica la diferencia de valor frente al ADS."],
+    "Sob consulta": ["On request", "A consultar"],
+    "sob consulta": ["on request", "a consultar"],
+    "Valor": ["Price", "Valor"],
+    "A partir de": ["From", "Desde"],
+    "Subtotal": ["Subtotal", "Subtotal"],
+    "Adicional de nicho": ["Niche add-on", "Adicional de nicho"],
+    "Vídeos de viagem têm valor sob consulta. Entre em contato pelo WhatsApp para montarmos o orçamento.": ["Travel videos are priced on request. Contact me on WhatsApp and we will put the quote together.", "Los videos de viaje tienen valor a consultar. Escríbeme por WhatsApp y armamos el presupuesto."],
+    "Pedir orçamento de viagem": ["Request a travel quote", "Pedir presupuesto de viaje"],
+    "Solicitar orçamento no WhatsApp": ["Request a quote on WhatsApp", "Solicitar presupuesto por WhatsApp"],
+    "O valor da diária varia conforme o local, o roteiro e a edição. Entre em contato pelo WhatsApp para alinharmos os detalhes.": ["The day rate varies with location, script and editing. Contact me on WhatsApp so we can align the details.", "El valor de la jornada varía según el lugar, el guion y la edición. Escríbeme por WhatsApp para definir los detalles."],
+    "Prazo de entrega:": ["Delivery time:", "Plazo de entrega:"],
+    "10 dias úteis": ["10 business days", "10 días hábiles"],
+    "até 3 dias úteis (taxa de urgência)": ["up to 3 business days (rush fee)", "hasta 3 días hábiles (tarifa de urgencia)"],
+    "Pagamento:": ["Payment:", "Pago:"],
+    "50% na contratação e 50% na entrega": ["50% on booking and 50% on delivery", "50% al contratar y 50% en la entrega"],
+    "Obs.:": ["Note:", "Obs.:"],
+    "este valor é uma estimativa, sujeito a alterações conforme o briefing": ["this price is an estimate and may change according to the brief", "este valor es una estimación y puede cambiar según el briefing"],
+    "Especial de Verão": ["Summer special", "Especial de Verano"],
+    "Verão": ["Summer", "Verano"],
+    "Valor da campanha completa": ["Full campaign price", "Valor de la campaña completa"],
+    "As três etapas do funil em uma só gravação, com condição especial de temporada. Menos produção, mais conteúdo para a sua campanha de verão.": ["All three funnel stages in a single recording, with a special seasonal offer. Less production, more content for your summer campaign.", "Las tres etapas del embudo en una sola grabación, con condición especial de temporada. Menos producción, más contenido para tu campaña de verano."],
     /* menu e capa */
     "Sobre": ["About", "Sobre mí"],
     "Destaques": ["Highlights", "Destacados"],
@@ -436,16 +513,6 @@
 
   /* Textos que têm uma parte que muda (marca, número, data) */
   const PADROES = [
-    [/^(\d+) vídeos?$/, (m) => P(`${m[1]} videos`, `${m[1]} videos`)],
-    [/^\+(\d+) (vendid[ao]s)$/, (m) => P(`${m[1]}+ sold`, `+${m[1]} vendidos`)],
-    [/^Assistir vídeo (.+) para (.+)$/, (m) => P(`Watch ${traduz(m[1]) || m[1]} video for ${m[2]}`, `Ver video ${traduz(m[1]) || m[1]} para ${m[2]}`)],
-    [/^Vídeo (.+) para (.+)$/, (m) => P(`${T(m[1])} video for ${m[2]}`, `Video ${T(m[1])} para ${m[2]}`)],
-    [/^Assistir: (.+) \((\S+(?: Mil)?) (.+)\)$/, (m) => P(`Watch: ${T(m[1])} (${T(m[2])} ${T(m[3])})`, `Ver: ${T(m[1])} (${T(m[2])} ${T(m[3])})`)],
-    [/^Capa do vídeo (\d+)$/, (m) => P(`Video cover ${m[1]}`, `Portada del video ${m[1]}`)],
-    [/^Cenário: (.+)$/, (m) => P(`Setting: ${T(m[1])}`, `Escenario: ${T(m[1])}`)],
-    [/^publicado em (.+)$/, (m) => P(`published ${T(m[1])}`, `publicado el ${T(m[1])}`)],
-    [/^com (@\S+)$/, (m) => P(`with ${m[1]}`, `con ${m[1]}`)],
-    [/^(\d+) de (\d+)$/, (m) => P(`${m[1]} of ${m[2]}`, `${m[1]} de ${m[2]}`)],
     [/^· (.+)$/, (m) => { const p = m[1].split(" · "); return p.some((x) => D[x] || /vendid/.test(x)) ? "· " + p.map((x) => traduz(x) || x).join(" · ") : null; }],
     [/^Vídeos anteriores de (.+)$/, (m) => P(`Previous ${T(m[1])} videos`, `Videos anteriores de ${T(m[1])}`)],
     [/^Próximos vídeos de (.+)$/, (m) => P(`Next ${T(m[1])} videos`, `Siguientes videos de ${T(m[1])}`)],
@@ -461,6 +528,44 @@
     [/^Números reais da Central de Afiliados do TikTok Shop/, () => P(
       "Real numbers from the TikTok Shop Affiliate Center (last 30 days), with no manual changes. Attributed GMV is the sales value generated by my videos. Rates, average order value and categories calculated automatically from this data (clicks per impression = clicks ÷ impressions; purchases per click = items sold ÷ clicks; average order value = GMV ÷ items sold).",
       "Números reales del Centro de Afiliados de TikTok Shop (últimos 30 días), sin alteración manual. El GMV atribuido es el valor vendido a partir de mis videos. Tasas, ticket promedio y categorías calculados automáticamente (clics por impresión = clics ÷ impresiones; compras por clic = artículos vendidos ÷ clics; ticket promedio = GMV ÷ artículos vendidos).")],
+    /* calculadora de orçamento */
+    [/^(\d+) (Vídeos?|Carrosséis?|Carrossel|Diárias?) (.+)$/, (m) => {
+      const n = +m[1], base = { "Vídeo": ["video", "video"], "Vídeos": ["video", "video"], "Carrossel": ["carousel", "carrusel"], "Carrosséis": ["carousel", "carrusel"], "Diária": ["recording day", "jornada de grabación"], "Diárias": ["recording day", "jornada de grabación"] }[m[2]];
+      const resto = m[3];
+      const nome = { "ADS": "ADS", "Criativo": ["Creative", "Creativo"], "Criativos": ["Creative", "Creativo"], "Carrossel Criativo": null, "de gravação": "" }[resto];
+      if (resto === "ADS") return P(`${n} ADS video${n > 1 ? "s" : ""}`, `${n} video${n > 1 ? "s" : ""} ADS`);
+      if (m[2].startsWith("Vídeo") && /^Criativos?$/.test(resto)) return P(`${n} creative video${n > 1 ? "s" : ""}`, `${n} video${n > 1 ? "s" : ""} creativo${n > 1 ? "s" : ""}`);
+      if (/^Criativos?$/.test(resto) && /^Carross/.test(m[2])) return P(`${n} creative carousel${n > 1 ? "s" : ""}`, `${n} carrusel${n > 1 ? "es" : ""} creativo${n > 1 ? "s" : ""}`);
+      if (m[2].startsWith("Vídeo") && /^YouTube/.test(resto)) return P(`${n} YouTube video${n > 1 ? "s" : ""} (long format)`, `${n} video${n > 1 ? "s" : ""} de YouTube (larga duración)`);
+      if (m[2].startsWith("Diária") && /^de gravação$/.test(resto)) return P(`${n} recording day${n > 1 ? "s" : ""}`, `${n} jornada${n > 1 ? "s" : ""} de grabación`);
+      return null;
+    }],
+    [/^economize (R\$ [\d.,]+)$/, (m) => P(`save ${m[1]}`, `ahorra ${m[1]}`)],
+    [/^O que está incluso: (.+)$/, (m) => P(`What is included: ${T(m[1])}`, `Qué incluye: ${T(m[1])}`)],
+    [/^(.+) × (\d+)$/, (m) => traduz(m[1]) ? `${T(m[1])} × ${m[2]}` : null],
+    [/^(.+) \+(\d+)%$/, (m) => traduz(m[1]) ? `${T(m[1])} +${m[2]}%` : null],
+    [/^Para mais de (\d+) vídeos criativos, o valor é combinado diretamente\. Entre em contato pelo WhatsApp\.$/, (m) => P(`For more than ${m[1]} creative videos, the price is agreed directly. Contact me on WhatsApp.`, `Para más de ${m[1]} videos creativos, el valor se acuerda directamente. Escríbeme por WhatsApp.`)],
+    [/^(.+) · (.+)$/, (m) => {
+      const partes = m[0].split(" · "), r = partes.map((p) => {
+        const a = /^Pacote (.+)$/.exec(p), b = /^economia de (R\$ [\d.,]+)$/.exec(p), c = /^(R\$ [\d.,]+) por vídeo$/.exec(p), e = /^a partir de (R\$ [\d.,]+)$/.exec(p);
+        if (a) return P(`${T(a[1])} package`, `Paquete ${T(a[1])}`);
+        if (b) return P(`saving ${b[1]}`, `ahorro de ${b[1]}`);
+        if (c) return P(`${c[1]} per video`, `${c[1]} por video`);
+        if (e) return P(`from ${e[1]}`, `desde ${e[1]}`);
+        return traduz(p);
+      });
+      return r.some((x) => x) ? r.map((x, i) => x || partes[i]).join(" · ") : null;
+    }],
+    [/^(\d+) vídeos?$/, (m) => P(`${m[1]} videos`, `${m[1]} videos`)],
+    [/^\+(\d+) (vendid[ao]s)$/, (m) => P(`${m[1]}+ sold`, `+${m[1]} vendidos`)],
+    [/^Assistir vídeo (.+) para (.+)$/, (m) => P(`Watch ${traduz(m[1]) || m[1]} video for ${m[2]}`, `Ver video ${traduz(m[1]) || m[1]} para ${m[2]}`)],
+    [/^Vídeo (.+) para (.+)$/, (m) => P(`${T(m[1])} video for ${m[2]}`, `Video ${T(m[1])} para ${m[2]}`)],
+    [/^Assistir: (.+) \((\S+(?: Mil)?) (.+)\)$/, (m) => P(`Watch: ${T(m[1])} (${T(m[2])} ${T(m[3])})`, `Ver: ${T(m[1])} (${T(m[2])} ${T(m[3])})`)],
+    [/^Capa do vídeo (\d+)$/, (m) => P(`Video cover ${m[1]}`, `Portada del video ${m[1]}`)],
+    [/^Cenário: (.+)$/, (m) => P(`Setting: ${T(m[1])}`, `Escenario: ${T(m[1])}`)],
+    [/^publicado em (.+)$/, (m) => P(`published ${T(m[1])}`, `publicado el ${T(m[1])}`)],
+    [/^com (@\S+)$/, (m) => P(`with ${m[1]}`, `con ${m[1]}`)],
+    [/^(\d+) de (\d+)$/, (m) => P(`${m[1]} of ${m[2]}`, `${m[1]} de ${m[2]}`)],
     /* Números: em inglês, vírgula e ponto trocam de lugar */
     [/^(\+?)(R\$ )?(\d[\d.,]*)( ?(?:mil|mi|M|%\+?|\+))?$/, (m) => {
       const suf = m[4] || "";

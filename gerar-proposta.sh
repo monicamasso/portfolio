@@ -10,6 +10,7 @@ sed -E \
   -e 's|<html lang="pt-BR">|<html lang="pt-BR" class="proposta">|' \
   -e 's|<head>|<head>\n<meta name="robots" content="noindex, nofollow">|' \
   -e 's|preco: *"R\$[^"]*"|preco: ""|g' \
+  -e 's|preco: *"[0-9]+%"|preco: ""|g' \
   -e 's|(og:url" content=")[^"]*"|\1https://monicamasso.com.br/proposta"|' \
   index.html > proposta.html
 echo "proposta.html gerado: $(grep -c 'preco: ""' proposta.html) preços removidos, $(grep -c 'preco: "R\$' proposta.html) restantes"
