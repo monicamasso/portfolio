@@ -1354,6 +1354,7 @@
   .calc-sub:first-child{margin-top:0}
   .calc-chips{display:flex;flex-wrap:wrap;gap:8px}
   .calc-chip{font:500 .8rem "Poppins",sans-serif;padding:8px 14px;border-radius:999px;border:2px solid #e3e3e3;background:#fff;color:inherit;cursor:pointer;transition:border-color .2s,background .2s}
+  .calc-chip small{margin-left:6px;font-size:.78em;font-weight:600;color:var(--pink-ink)}
   .calc-chip.on{border-color:var(--pink);background:#fdeaf4;color:var(--pink-ink);font-weight:600}
   .calc-externa{margin-top:12px}
   .calc-opcoes{display:grid;gap:10px}
@@ -2369,8 +2370,8 @@ const VALORES = {
     { nome: "Material Bruto (raw footage)", preco: "", nota: "", texto: "Entrega do material sem edição final, apenas com ajuste básico de áudio e cortes de início e fim." }
   ],
   extrasNota: "",
-  /* VALOR PROVISÓRIO (exemplo): troque pelo valor real do adicional de gastronomia e haircare, por vídeo. */
-  adicionalNicho: { nome: "Adicional de nicho", preco: "", nichos: ["Alimentos e bebidas", "Haircare"] },
+  /* Haircare e gastronomia: acréscimo em % embutido no valor dos vídeos (não aparece como linha separada). */
+  nichosPct: [{ nome: "Haircare", preco: "" }, { nome: "Alimentos e bebidas", preco: "" }],
   /* Gravação externa: percentual sobre o valor. */
   externa: { nome: "Gravação externa", preco: "", texto: "Marque se o vídeo for gravado fora do meu espaço de gravação, como: academia, loja física, piscina, etc." },
   /* Casal e Kids/família: valor somado em cada vídeo (casal: vídeo criativo unitário de R$ 800). */
@@ -2831,10 +2832,10 @@ $("#funilNota").textContent = VALORES.funilNota;
   pacotes.forEach((p) => { p.ratio = p.preco / (criativo.preco * p.n); });
   const MAX_PACOTE = pacotes[pacotes.length - 1].n;
   const extras = VALORES.extras.map((x) => ({ id: "e-" + x.nome, nome: x.nome, cada: x.nota, texto: x.texto, valor: num(x.preco), pct: /%/.test(x.preco), qtd: !!x.nota }));
-  const ad = VALORES.adicionalNicho ? { nome: VALORES.adicionalNicho.nome, valor: num(VALORES.adicionalNicho.preco), nichos: VALORES.adicionalNicho.nichos } : null;
+  const pcts = (VALORES.nichosPct || []).map((x) => ({ nome: x.nome, pct: num(x.preco) }));
   const ext = VALORES.externa ? { nome: VALORES.externa.nome, pct: num(VALORES.externa.preco), texto: VALORES.externa.texto } : null;
   const somas = (VALORES.nichosPreco || []).map((x) => ({ nome: x.nome, valor: num(x.preco) }));
-  if ([...pacotes.map((p) => p.preco), ...tipos.map((t) => t.preco), ...extras.map((x) => x.valor), ...(ad ? [ad.valor] : []), ...(ext ? [ext.pct] : []), ...somas.map((s) => s.valor)].some((v) => v == null)) return;
+  if ([...pacotes.map((p) => p.preco), ...tipos.map((t) => t.preco), ...extras.map((x) => x.valor), ...pcts.map((x) => x.pct), ...(ext ? [ext.pct] : []), ...somas.map((s) => s.valor)].some((v) => v == null)) return;
   box.hidden = false;
 
   /* Nichos agrupados para ter menos botões */
@@ -2844,15 +2845,17 @@ $("#funilNota").textContent = VALORES.funilNota;
   const estado = { nicho: "", externa: false, tipo: TIPO_PACOTE, n: 1, extras: new Set(), qtd: {} };
   const tipoAtual = () => tipos.find((t) => t.nome === estado.tipo);
   const soma = () => { const s = somas.find((x) => x.nome === estado.nicho); return s ? s.valor : 0; };
-  const unitario = (t) => t.preco + (t.nicho ? soma() : 0);
-  const precoPacote = (p) => Math.round(p.ratio * unitario(criativo) * p.n);
+  const arred = (v) => Math.round(v / 5) * 5;
+  const acresc = () => { const x = pcts.find((y) => y.nome === estado.nicho); return x ? 1 + x.pct / 100 : 1; };
+  const unitario = (t) => (t.nicho ? arred((t.preco + soma()) * acresc()) : t.preco);
+  const precoPacote = (p) => arred(p.ratio * unitario(criativo) * p.n);
   const pacoteAtual = () => (estado.tipo === TIPO_PACOTE ? pacotes.find((p) => p.n === estado.n) : null);
   const maxDe = (t) => (t.consulta ? 1 : t.nome === TIPO_PACOTE ? 20 : 10);
   const q = (id) => estado.qtd[id] || 1;
   const stepper = () => `<div class="calc-qtd" hidden><button type="button" data-d="-1" aria-label="Menos">−</button><output>1</output><button type="button" data-d="1" aria-label="Mais">+</button></div>`;
   const rotuloExtra = (x) => (x.pct ? "+" + x.valor + "%" : reais(x.valor) + (x.cada ? `<i>${esc(x.cada)}</i>` : ""));
 
-  $("#calcNicho").innerHTML = GRUPOS.map((n) => `<button type="button" class="calc-chip" data-nicho="${esc(n)}" aria-pressed="false">${esc(n)}</button>`).join("");
+  $("#calcNicho").innerHTML = GRUPOS.map((n) => { const s = somas.find((x) => x.nome === n); return `<button type="button" class="calc-chip" data-nicho="${esc(n)}" aria-pressed="false">${esc(n)}${n === "Casal" && s ? ` <small>${reais(criativo.preco + s.valor)} por vídeo</small>` : ""}</button>`; }).join(""); 
   const cartaoExterna = ext ? `<div class="calc-op" data-k="externa"><button type="button" class="calc-toggle calc-sw" role="switch" aria-checked="false"><span class="calc-eh"><b>${esc(ext.nome)}</b><strong>+${ext.pct}%</strong></span><small>${esc(ext.texto)}</small></button></div>` : "";
   const cartaoTipo = (t, i) => `
       <div class="calc-op" data-k="tipo" data-i="${i}"><button type="button" class="calc-toggle" aria-pressed="false"><b>${esc(t.nome)}</b><small>${esc(t.detalhe)}</small><strong></strong></button>${stepper()}</div>`;
@@ -2869,7 +2872,6 @@ $("#funilNota").textContent = VALORES.funilNota;
   $("#calcExtras").innerHTML = cartaoExterna + extras.map((x) => `
     <div class="calc-op" data-k="extra" data-id="${esc(x.id)}"><button type="button" class="calc-toggle" aria-pressed="false"><span class="calc-eh"><b>${esc(x.nome)}</b><strong>${rotuloExtra(x)}</strong></span><small>${esc(x.texto)}</small></button>${x.qtd ? stepper() : ""}</div>`).join("");
 
-  const aplicaAd = (t) => !!ad && t.nicho && ad.nichos.includes(estado.nicho);
   const calcular = () => {
     const t = tipoAtual(), p = pacoteAtual(), n = estado.n, un = unitario(t);
     const cheio = un * n, l = [];
@@ -2877,7 +2879,6 @@ $("#funilNota").textContent = VALORES.funilNota;
     if (p) sub.push("Pacote " + p.nome + (cheio > precoPacote(p) ? " · economia de " + reais(cheio - precoPacote(p)) : ""));
     if (t.nicho && soma()) sub.push(estado.nicho + " · " + reais(un) + " por vídeo");
     l.push({ t: n + " " + (n > 1 ? t.plural : t.nome), sub: sub.join(" · "), v: p ? precoPacote(p) : cheio });
-    if (aplicaAd(t)) l.push({ t: ad.nome + " × " + n, sub: estado.nicho, v: ad.valor * n });
     extras.filter((e) => !e.pct && estado.extras.has(e.id)).forEach((e) => { const k = e.qtd ? q(e.id) : 1; l.push({ t: e.nome + (e.qtd ? " × " + k : ""), sub: "", v: e.valor * k }); });
     const subtotal = l.reduce((s, x) => s + x.v, 0), pct = [];
     if (estado.externa && ext) pct.push({ t: ext.nome + " +" + ext.pct + "%", v: Math.round(subtotal * ext.pct / 100) });

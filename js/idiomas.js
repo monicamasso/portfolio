@@ -540,6 +540,7 @@
       if (m[2].startsWith("Diária") && /^de gravação$/.test(resto)) return P(`${n} recording day${n > 1 ? "s" : ""}`, `${n} jornada${n > 1 ? "s" : ""} de grabación`);
       return null;
     }],
+    [/^(R\$ [\d.,]+) por vídeo$/, (m) => P(`${m[1]} per video`, `${m[1]} por video`)],
     [/^economize (R\$ [\d.,]+)$/, (m) => P(`save ${m[1]}`, `ahorra ${m[1]}`)],
     [/^O que está incluso: (.+)$/, (m) => P(`What is included: ${T(m[1])}`, `Qué incluye: ${T(m[1])}`)],
     [/^(.+) × (\d+)$/, (m) => traduz(m[1]) ? `${T(m[1])} × ${m[2]}` : null],
