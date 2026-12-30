@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="proposta">
 <head>
+<!-- ARQUIVO GERADO por gerar-proposta.sh a partir de investimento.html. Não edite aqui. -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mônica Masso | Portfólio Creator</title>
@@ -978,6 +979,12 @@
   html.proposta #valores .wrap > *{display:none}
   html.proposta #valores .wrap > .so-proposta,html.proposta #valores .wrap > #insta,html.proposta #valores .wrap > #ttPainel{display:block}
   html.proposta #ttPainel{margin-top:34px}
+  .pedir-valores{max-width:720px;margin:60px auto 0;text-align:center}
+  .pedir-valores h3{font-family:"Anton",Impact,sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.05;margin:4px 0 12px}
+  .pedir-valores p{margin:0 auto 22px;color:var(--gray);line-height:1.6}
+  .pedir-btn{display:inline-flex;align-items:center;gap:10px;padding:15px 30px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;transition:transform .2s,background .2s}
+  .pedir-btn:hover{background:var(--pink);transform:translateY(-3px)}
+  .pedir-btn svg{width:22px;height:22px;fill:currentColor}
   html.proposta li:has(> a[href="#valores"]){display:none}
   /* Cabeçalhos das três áreas de valores: UGC (rosa cheio), Influencer (contorno rosa) e TikTok Shop (preto) */
   .area{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.1fr);align-items:center;column-gap:clamp(18px,3vw,36px);margin:110px 0 38px;padding:clamp(22px,3vw,34px) clamp(22px,3.4vw,44px);border-radius:32px;position:relative}
@@ -1837,6 +1844,12 @@
         <p class="insta-rodape" id="ttNota"></p>
       </section>
       </div>
+      <div class="pedir-valores so-proposta reveal">
+        <p class="eyebrow">Valores</p>
+        <h3>Quer saber o investimento?</h3>
+        <p>Os valores variam conforme o nicho, o formato e a quantidade de vídeos. Me chame no WhatsApp contando sobre a sua marca e eu envio a tabela e um orçamento sob medida.</p>
+        <a class="pedir-btn" href="https://wa.me/5516997478134?text=Ol%C3%A1%2C%20M%C3%B4nica!%20Vi%20o%20seu%20portf%C3%B3lio%20e%20gostaria%20de%20receber%20a%20tabela%20de%20valores." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.1c-.2.6-1.300 1.200-1.800 1.200-.5.100-1 .2-3.300-.7-2.800-1.100-4.500-3.900-4.700-4.100-.1-.2-1.100-1.500-1.100-2.800s.7-2 1-2.300c.2-.3.500-.3.700-.3h.5c.2 0 .4 0 .6.500l.8 2c.1.2.100.4 0 .5l-.4.600c-.1.200-.3.300-.1.600.2.300.8 1.300 1.700 2.100 1.200 1 2.100 1.300 2.400 1.500.3.100.5.100.6-.1l.8-1c.2-.3.400-.2.700-.1l1.900.9c.3.100.5.200.5.300.100.100.100.700-.1 1.200z"/></svg>Pedir valores no WhatsApp</a>
+      </div>
     </div>
   </section>
   <!-- ===================== 6. NÚMEROS E DEPOIMENTOS ===================== -->
@@ -2319,8 +2332,8 @@ const TIKTOK = {
   categorias: [{ l: "Celular e acessórios", v: 49 }, { l: "Casa e cama", v: 35 }, { l: "Beleza", v: 11 }, { l: "Papelaria", v: 4 }],
   funil: [{ l: "Cliques por impressão", v: "5,6%" }, { l: "Compras por clique", v: "1,3%" }, { l: "Ticket médio", v: "R$ 46" }],
   tarifa: [
-    { nome: "Vídeo nativo", detalhe: "Gravado por mim na plataforma, valor unitário", preco: "R$ 50", un: "unitário" },
-    { nome: "Pacote 10 vídeos", detalhe: "Vídeos nativos para o mesmo produto recebido", preco: "R$ 300", un: "10 vídeos" },
+    { nome: "Vídeo nativo", detalhe: "Gravado por mim na plataforma, valor unitário", preco: "", un: "unitário" },
+    { nome: "Pacote 10 vídeos", detalhe: "Vídeos nativos para o mesmo produto recebido", preco: "", un: "10 vídeos" },
     { nome: "Comissão", detalhe: "Definida pela marca na plataforma", preco: "10%+", un: "mínimo" }
   ],
   obs: [
@@ -2332,18 +2345,18 @@ const TIKTOK = {
 };
 const VALORES = {
   pacotes: [
-    { nome: "Essencial", videos: "2 vídeos", preco: "R$ 720" },
-    { nome: "Performance", videos: "3 vídeos", preco: "R$ 1.020" },
-    { nome: "Ultra", videos: "4 vídeos", preco: "R$ 1.280" }
+    { nome: "Essencial", videos: "2 vídeos", preco: "" },
+    { nome: "Performance", videos: "3 vídeos", preco: "" },
+    { nome: "Ultra", videos: "4 vídeos", preco: "" }
   ],
   inclui: ["Roteiro personalizado e otimizado para conversão", "Gravação em alta qualidade (4K) e edição dinâmica, para gerar engajamento nas redes sociais", "Uso da minha imagem em tráfego pago por 3 meses e vitalício em redes sociais"],
   obs: ["Prazo de entrega de 10 dias úteis", "Pagamento de 50% no contrato e 50% na entrega dos conteúdos"],
   unitario: [
-    { nome: "Vídeo ADS", detalhe: "até 20 segundos", preco: "R$ 310", plural: "Vídeos ADS", porque: "Formato objetivo, voltado a anúncios. É a opção de menor investimento entre os vídeos.", itens: ["Até 20 segundos", "Sem legenda", "Edição básica"] },
-    { nome: "Vídeo Criativo", detalhe: "até 90 segundos", preco: "R$ 400", plural: "Vídeos Criativos", porque: "Exige mais produção na gravação e na edição, o que justifica a diferença de valor em relação ao ADS.", itens: ["Até 90 segundos", "Legenda criativa", "Efeitos sonoros", "Edição pro"] },
-    { nome: "Carrossel Criativo", detalhe: "5 telas", preco: "R$ 290", plural: "Carrosséis Criativos", porque: "", itens: ["5 telas"] },
-    { nome: "Vídeo YouTube (longa duração)", detalhe: "formato longo", preco: "R$ 800", aPartir: true, plural: "Vídeos YouTube (longa duração)", semNicho: true, porque: "", itens: ["Formato de longa duração", "Gravação e edição", "Para o canal da marca"] },
-    { nome: "Diária de gravação", detalhe: "até 10 vídeos", preco: "R$ 3.000", aPartir: true, consulta: true, plural: "Diárias de gravação", semNicho: true, porque: "", itens: ["Um dia inteiro de gravação", "Até 10 vídeos produzidos"] }
+    { nome: "Vídeo ADS", detalhe: "até 20 segundos", preco: "", plural: "Vídeos ADS", porque: "Formato objetivo, voltado a anúncios. É a opção de menor investimento entre os vídeos.", itens: ["Até 20 segundos", "Sem legenda", "Edição básica"] },
+    { nome: "Vídeo Criativo", detalhe: "até 90 segundos", preco: "", plural: "Vídeos Criativos", porque: "Exige mais produção na gravação e na edição, o que justifica a diferença de valor em relação ao ADS.", itens: ["Até 90 segundos", "Legenda criativa", "Efeitos sonoros", "Edição pro"] },
+    { nome: "Carrossel Criativo", detalhe: "5 telas", preco: "", plural: "Carrosséis Criativos", porque: "", itens: ["5 telas"] },
+    { nome: "Vídeo YouTube (longa duração)", detalhe: "formato longo", preco: "", aPartir: true, plural: "Vídeos YouTube (longa duração)", semNicho: true, porque: "", itens: ["Formato de longa duração", "Gravação e edição", "Para o canal da marca"] },
+    { nome: "Diária de gravação", detalhe: "até 10 vídeos", preco: "", aPartir: true, consulta: true, plural: "Diárias de gravação", semNicho: true, porque: "", itens: ["Um dia inteiro de gravação", "Até 10 vídeos produzidos"] }
   ],
   diferenca: [
     { nome: "Vídeo ADS", itens: ["Até 20 segundos", "Sem legenda", "Edição básica"] },
@@ -2357,32 +2370,32 @@ const VALORES = {
   /* TEMPORADA: troque "natal" por "black" para mudar o visual e os textos do pacote estratégico. */
   temporada: "verao",
   temas: {
-    verao: { selo: "Especial de Verão", titulo: "Campanha de", tema: "Verão", preco: "R$ 800", lead: "As três etapas do funil em uma só gravação, com condição especial de temporada. Menos produção, mais conteúdo para a sua campanha de verão." },
+    verao: { selo: "Especial de Verão", titulo: "Campanha de", tema: "Verão", preco: "", lead: "As três etapas do funil em uma só gravação, com condição especial de temporada. Menos produção, mais conteúdo para a sua campanha de verão." },
     natal: { selo: "Especial de Natal", titulo: "Campanha de", tema: "Natal", lead: "As três etapas do funil em uma só gravação, com condição especial de temporada. Menos produção, mais conteúdo para a sua campanha de fim de ano." },
     black: { selo: "Especial Black Friday", titulo: "Campanha de", tema: "Black Friday", lead: "As três etapas do funil em uma só gravação, com condição especial de temporada. Menos produção, mais conteúdo para vender na Black Friday." }
   },
   funilNota: "Nesta campanha, as três etapas do funil são gravadas no mesmo momento, com o mesmo cenário e figurino, garantindo consistência visual e otimização de produção. Os conteúdos são pensados estrategicamente para cada fase do funil, respeitando o tempo ideal de cada formato e podendo incluir a participação de casal ou família, de acordo com a ocasião sazonal da campanha.",
   extras: [
-    { nome: "Hook (gancho)", preco: "R$ 40", nota: "cada", texto: "Abertura alternativa para os primeiros segundos do vídeo, para testar ganchos diferentes. Mantém a mesma cena e a mesma edição do vídeo base; edições diferenciadas (como reação) têm valor adicional (consulte opções)." },
-    { nome: "CTA (final)", preco: "R$ 30", nota: "cada", texto: "Chamada final alternativa, gravada na mesma cena e no mesmo local do vídeo base, com outra fala. Mantém a mesma edição; edições diferenciadas têm valor adicional." },
-    { nome: "Adicional de 3 meses de ADS", preco: "R$ 100", nota: "", texto: "Mais 3 meses de uso da imagem em tráfego pago, além do período incluso no pacote." },
-    { nome: "Montagem de cenário", preco: "R$ 250", nota: "", texto: "Para vídeos que exigem cenário montado. Itens que precisem ser adquiridos são cobrados à parte." },
-    { nome: "Taxa de urgência (fast track)", preco: "30%", nota: "", texto: "Entrega em até 3 dias úteis, em vez do prazo padrão de 10 dias úteis." },
-    { nome: "Exclusividade de categoria (30 dias)", preco: "50%", nota: "", texto: "Durante 30 dias, não realizo conteúdo para outras marcas da mesma categoria." },
-    { nome: "Material Bruto (raw footage)", preco: "20%", nota: "", texto: "Entrega do material sem edição final, apenas com ajuste básico de áudio e cortes de início e fim." }
+    { nome: "Hook (gancho)", preco: "", nota: "cada", texto: "Abertura alternativa para os primeiros segundos do vídeo, para testar ganchos diferentes. Mantém a mesma cena e a mesma edição do vídeo base; edições diferenciadas (como reação) têm valor adicional (consulte opções)." },
+    { nome: "CTA (final)", preco: "", nota: "cada", texto: "Chamada final alternativa, gravada na mesma cena e no mesmo local do vídeo base, com outra fala. Mantém a mesma edição; edições diferenciadas têm valor adicional." },
+    { nome: "Adicional de 3 meses de ADS", preco: "", nota: "", texto: "Mais 3 meses de uso da imagem em tráfego pago, além do período incluso no pacote." },
+    { nome: "Montagem de cenário", preco: "", nota: "", texto: "Para vídeos que exigem cenário montado. Itens que precisem ser adquiridos são cobrados à parte." },
+    { nome: "Taxa de urgência (fast track)", preco: "", nota: "", texto: "Entrega em até 3 dias úteis, em vez do prazo padrão de 10 dias úteis." },
+    { nome: "Exclusividade de categoria (30 dias)", preco: "", nota: "", texto: "Durante 30 dias, não realizo conteúdo para outras marcas da mesma categoria." },
+    { nome: "Material Bruto (raw footage)", preco: "", nota: "", texto: "Entrega do material sem edição final, apenas com ajuste básico de áudio e cortes de início e fim." }
   ],
   extrasNota: "",
   /* Haircare e gastronomia: acréscimo em % embutido no valor dos vídeos (não aparece como linha separada). */
-  nichosPct: [{ nome: "Haircare", preco: "15%" }, { nome: "Alimentos e bebidas", preco: "20%" }],
+  nichosPct: [{ nome: "Haircare", preco: "" }, { nome: "Alimentos e bebidas", preco: "" }],
   /* Gravação externa: percentual sobre o valor. */
-  externa: { nome: "Gravação externa", preco: "40%", texto: "Marque se o vídeo for gravado fora do meu espaço de gravação, como: academia, loja física, piscina, etc." },
-  /* Casal e Kids/família: valor somado em cada vídeo (casal: vídeo criativo unitário de R$ 800). */
-  nichosPreco: [{ nome: "Casal", preco: "R$ 400" }, { nome: "Kids e família", preco: "R$ 200" }],
+  externa: { nome: "Gravação externa", preco: "", texto: "Marque se o vídeo for gravado fora do meu espaço de gravação, como: academia, loja física, piscina, etc." },
+  /* Casal e Kids/família: valor somado em cada vídeo. */
+  nichosPreco: [{ nome: "Casal", preco: "" }, { nome: "Kids e família", preco: "" }],
   influ: [
-    { nome: "Stories", preco: "R$ 100", detalhe: "sequência mínima de 2 telas" },
-    { nome: "Vídeo Reels", preco: "R$ 600", detalhe: "+ 1 sequência de stories de bônus" },
-    { nome: "Carrossel", preco: "R$ 450", detalhe: "+ 1 sequência de stories de bônus" },
-    { nome: "Pacote mensal", preco: "R$ 900", detalhe: "1 Reels + repost no TikTok + 2 sequências de stories" }
+    { nome: "Stories", preco: "", detalhe: "sequência mínima de 2 telas" },
+    { nome: "Vídeo Reels", preco: "", detalhe: "+ 1 sequência de stories de bônus" },
+    { nome: "Carrossel", preco: "", detalhe: "+ 1 sequência de stories de bônus" },
+    { nome: "Pacote mensal", preco: "", detalhe: "1 Reels + repost no TikTok + 2 sequências de stories" }
   ],
   influObs: ["O produto ou serviço deve ser enviado ou realizado previamente e, mediante minha aprovação, será divulgado e indicado. Caso não haja sinergia com o produto, a colaboração será cancelada", "Os conteúdos serão postados em Collab entre o meu perfil e o da marca", "O valor é referente ao cachê, além do produto ou serviço. Frete, entrega e taxa de deslocamento (se houver) ficam por conta da marca", "Em casos sem serviços ou produtos, poderá ser adicionada uma taxa extra ao valor do cachê", "Prazo de entrega de 10 dias úteis", "Pagamento de 50% no contrato e 50% antes da postagem dos conteúdos"]
 };

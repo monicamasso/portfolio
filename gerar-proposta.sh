@@ -1,16 +1,32 @@
 #!/bin/bash
-# Gera proposta.html (https://monicamasso.com.br/proposta) a partir do index.html, SEM nenhum valor.
-# Rode sempre que mudar o index.html:   bash gerar-proposta.sh
-# O que muda em relação ao site principal:
-#  - <html class="proposta">: o CSS esconde as áreas de preço e deixa só os painéis de métricas das redes
-#  - todos os preços (preco: "R$ ...") viram texto vazio, então nem no código da página aparecem valores
-#  - não é indexada pelo Google (noindex) e o endereço de compartilhamento é /proposta
+# O arquivo que você EDITA é o investimento.html (versão completa, com valores, em monicamasso.com.br/investimento).
+# Este script gera, a partir dele:
+#   index.html    = página pública (monicamasso.com.br), SEM nenhum valor, com o botão "Pedir valores" (WhatsApp)
+#   proposta.html = apenas redireciona para a página principal (links antigos de /proposta continuam funcionando)
+# Rode sempre que mudar o investimento.html:   bash gerar-proposta.sh
+# NÃO edite o index.html direto: ele é sobrescrito aqui.
 cd "$(dirname "$0")" || exit 1
 sed -E \
   -e 's|<html lang="pt-BR">|<html lang="pt-BR" class="proposta">|' \
-  -e 's|<head>|<head>\n<meta name="robots" content="noindex, nofollow">|' \
+  -e '/<meta name="robots" content="noindex, nofollow">/d' \
+  -e 's|<head>|<head>\n<!-- ARQUIVO GERADO por gerar-proposta.sh a partir de investimento.html. Não edite aqui. -->|' \
+  -e 's| \(casal: vídeo criativo unitário de R\$ 800\)||' \
   -e 's|preco: *"R\$[^"]*"|preco: ""|g' \
   -e 's|preco: *"[0-9]+%"|preco: ""|g' \
-  -e 's|(og:url" content=")[^"]*"|\1https://monicamasso.com.br/proposta"|' \
-  index.html > proposta.html
-echo "proposta.html gerado: $(grep -c 'preco: ""' proposta.html) preços removidos, $(grep -c 'preco: "R\$' proposta.html) restantes"
+  -e 's|(og:url" content=")[^"]*"|\1https://monicamasso.com.br/"|' \
+  investimento.html > index.html
+cat > proposta.html <<'EOF'
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="refresh" content="0; url=/">
+<link rel="canonical" href="https://monicamasso.com.br/">
+<title>Mônica Masso | Portfólio Creator</title>
+<script>location.replace("/" + location.search + location.hash);</script>
+</head>
+<body><a href="/">Ir para o portfólio</a></body>
+</html>
+EOF
+echo "index.html gerado: $(grep -c 'preco: ""' index.html) preços removidos, $(grep -c 'preco: "R\$' index.html) restantes"
